@@ -16,7 +16,7 @@ What I saw at home:
 
 I also asked someone who has a medical store. They keep about 10 medicines at home. They say that the batch number is mostly on the box, and on the bill if you take one. By the [drug rules](https://cdsco.gov.in/opencms/resources/UploadCDSCOWeb/2022/drug_rules/Drugs%20Rules,%201945.pdf) (rule 96), the strip and the box must both show it, with the expiry date. So a full strip has both, and a cut piece can lose them.
 
-They also say that a store does not sell expired medicine 98% of the time, and that the other 1 or 2% may be a mistake. This is their estimate. [Rule 65](https://indiankanoon.org/doc/147665881/) (condition 17) forbids a store to sell a medicine after its date. If they are right, medicines mostly expire at home and not in the store.
+They also say that a store does not sell expired medicine 98% of the time, and that the other 1 or 2% may be a mistake. This is their estimate. [Rule 65](https://indiankanoon.org/doc/147665881/) (condition 17) forbids a store to sell a medicine after its date. If they are right, most expired medicines at home were bought before their expiry date, so the home has to watch that date.
 
 One fact I still need to check: how many strips at home still show the batch number and the expiry date. If they are gone, the app needs the box or the bill. Without those it has nothing to watch.
 
