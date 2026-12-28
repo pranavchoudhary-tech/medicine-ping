@@ -9,8 +9,8 @@ These are proposals until they are accepted in the [decision log](DECISIONS.md).
 | Database | Homes, medicines, dates and list entries are linked | PostgreSQL, or SQLite | PostgreSQL (D03) | One more program to run |
 | Database access | Save a medicine, its dates and its matches together | Plain SQL with `pg`, or Prisma | Prisma (D10) | I have to learn it, and it installs much more |
 | Sign-in | A home sees only its own medicines | Email and password, or Google sign-in | Email and password, stored only as a hash | I must look after passwords |
-| Photo reading | Read the maker, batch number and dates from a strip | Tesseract.js, which is free, or an AI vision model, which can cost money and sends the photo out | Test Tesseract.js first (D05) | It may read shiny strips badly |
-| File storage | A strip photo is read only once | Keep the photo, or delete it | Delete it after the keeper confirms | I can't look at it again later |
+| Photo reading | Read the maker, batch number and dates from a strip or a box | Tesseract.js, which is free, or an AI vision model, which can cost money and sends the photo out | Test Tesseract.js first (D05) | It may read shiny strips badly |
+| File storage | A photo is read only once | Keep the photo, or delete it | Delete it after the keeper confirms | I can't look at it again later |
 | Pings | Reach the family with no cost for each message | Browser notifications, or email | Browser notifications (D06) | On an iPhone they work only after the app is added to the Home Screen |
 | Government list | The page does not open from other countries | A script on my computer, or a paid server in India | A script on my computer (D02) | No new list while it is off |
 | Daily job | Pings on the right day in India time | The computer's own scheduler, or a timer inside the server | The computer's own scheduler | A missed day is caught up on the next run |
@@ -123,11 +123,11 @@ I did not test Drizzle or Knex. The test scripts are not part of this commit.
 
 ### Test 4: photo reading. Not done
 
-- Question: can [Tesseract.js](https://github.com/naptha/tesseract.js) read the batch number on a strip?
-- Setup: about 50 strip photos without names or bills. I don't have them yet.
+- Question: can [Tesseract.js](https://github.com/naptha/tesseract.js) read the batch number, and does it do better on a strip, a box or a bill?
+- Setup: first a few full and cut strips, two boxes and one bill with the customer's details covered. Then about 50 strip photos without names. I don't have them yet.
 - Trial: read each photo once, without corrections.
-- Check: the batch number is exactly right on at least 40 of 50.
-- Below 40, I would look at D05 again.
+- Check: the batch number is exactly right on at least 40 of 50 strips.
+- Below 40, I would look at D05 again. If boxes or bills work much better, the app should ask for those first.
 
 ### Test 5: pings on my computer. Not done
 

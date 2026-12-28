@@ -45,12 +45,12 @@ Earlier entries stay here when a decision changes. The new entry links to the ol
 
 ## D05 — Photo reading is in version 1, and typing is the backup
 
-- Date and owner: 28 December 2026, project maintainer
+- Date and owner: 28 December 2026, updated on 29 December 2026, project maintainer
 - Status: Proposed
-- Context: Typing small print takes long, above all for older people. I have no money for a paid reader.
+- Context: Typing small print takes long, above all for older people. I have no money for a paid reader. People have complained that strips are too shiny to read ([facts](REQUIREMENTS.md#problem)).
 - Alternatives: Typing only, or a paid AI vision model from the start.
 - Choice and reason: Test the free Tesseract.js first. The keeper confirms every field, because one wrong character can hide a failed batch.
-- Consequences: The free reader may do badly on shiny strips. I need about 50 strip photos to know.
+- Consequences: The free reader may do badly on shiny strips. I need about 50 strip photos to know, and a few photos of boxes and bills to compare.
 - Revisit when: It reads fewer than 40 of 50 batch numbers right (N02).
 
 ## D06 — Browser notifications first, email later
@@ -75,12 +75,12 @@ Earlier entries stay here when a decision changes. The new entry links to the ol
 
 ## D08 — Save a cut strip, but never guess
 
-- Date and owner: 28 December 2026, project maintainer
+- Date and owner: 28 December 2026, updated on 29 December 2026, project maintainer
 - Status: Proposed
-- Context: The chemist cuts the strip and keeps the part with the expiry date. Without the batch number, no failed batch can be found.
+- Context: A full strip and its box both show the batch number and the expiry date ([facts](REQUIREMENTS.md#problem)). The chemist cuts the strip and keeps the part with the expiry date, so a cut piece can lose them. Without the batch number, no failed batch can be found.
 - Alternatives: Refuse a strip with missing details, or guess the date from the batch number.
-- Choice and reason: Save it as "not readable" and help the keeper find the detail later (F11). A guess could tell a family something wrong, and a batch number alone can't give the date.
-- Consequences: A cut strip gets no pings until the details are added. The app tells people to take the photo before the strip is cut.
+- Choice and reason: Save it as "not readable" and help the keeper find the detail later, on the box or the bill (F11). A guess could tell a family something wrong, and a batch number alone can't give the date.
+- Consequences: A cut strip gets no pings until the details are added. The app tells people to take the photo before the strip is cut. A bill may leave out the batch number or the maker, and without the maker the result is only "not sure".
 - Revisit when: I know how many strips at home still show both details.
 
 ## D09 — The first demo runs on my own computer

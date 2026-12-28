@@ -14,7 +14,9 @@ What I saw at home:
 - There are usually 2 to 4 common medicines, and sometimes 1 or 2 of them have expired. This is my estimate, not a count.
 - The chemist cuts the strip and keeps the part with the expiry date, to show it to the next customers. I think most chemists do this, but I have not checked.
 
-One fact I still need to check: how many strips at home still show the batch number and the expiry date. Without them the app has nothing to watch.
+I also asked someone who has a medical store. They keep about 10 medicines at home. They say that the batch number is mostly on the box, and on the bill if you take one. By the [drug rules](https://cdsco.gov.in/opencms/resources/UploadCDSCOWeb/2022/drug_rules/Drugs%20Rules,%201945.pdf) (rule 96), the strip and the box must both show it, with the expiry date. So a full strip has both, and a cut piece can lose them.
+
+One fact I still need to check: how many strips at home still show the batch number and the expiry date. If they are gone, the app needs the box or the bill. Without those it has nothing to watch.
 
 ## What is different
 

@@ -1,6 +1,6 @@
 # Requirements
 
-In these files, the "failed list" is the monthly government list of medicines that are "Not of Standard Quality" (NSQ). CDSCO, the central drug office, publishes it. A batch is a group of medicine made together, and its number is printed on the strip.
+In these files, the "failed list" is the monthly government list of medicines that are "Not of Standard Quality" (NSQ). CDSCO, the central drug office, publishes it. A batch is a group of medicine made together, and its number is printed on the strip and on the box.
 
 ## Problem
 
@@ -15,8 +15,11 @@ Published facts:
 
 - In a survey of 800 homes in Gujarat (2012 to 2014), 94% had medicines at home, and about 3% of those medicines had expired ([source](https://pmc.ncbi.nlm.nih.gov/articles/PMC5028514)).
 - In a survey of 250 people in a village near Jaipur (published 2024), 72% had at least one unused medicine, and 51% said they kept unused medicines until they expired ([source](https://data.mendeley.com/datasets/8mfxrz324p)).
+- By the drug rules, the batch number and the expiry date must be on the innermost pack, which is the strip for tablets, and on every pack around it ([source](https://cdsco.gov.in/opencms/resources/UploadCDSCOWeb/2022/drug_rules/Drugs%20Rules,%201945.pdf), rule 96, PDF pages 104 to 107). So a full strip has both.
 - The chemists' association AIOCD said in April 2026 that cutting strips often hides the batch number and the expiry date ([source](https://medicaldialogues.in/news/industry/industry-perspective/pharmacies-deny-loose-tablets-govt-mulls-exact-prescription-quantity-drug-dispensing-aiocd-raises-concerns-168463)).
-- A normal chemist's bill must show the medicine's name and quantity. Rule 65 does not ask for the batch number or expiry date on it, but the chemist's purchase records must show the batch number ([source](https://indiankanoon.org/doc/147665881/)).
+- In June 2025 a government committee discussed complaints that strips are too shiny to read, that the expiry date is printed too small, and that it tears off when a tablet is taken out ([source](https://medicaldialogues.in/news/industry/pharma/cdsco/unreadable-expiry-dates-generic-mix-ups-govt-panel-recommends-sub-committee-to-review-medicine-packaging-norms-151649)).
+- A normal chemist's bill must show the medicine's name and quantity. Rule 65 does not ask for the batch number or expiry date on it, but the chemist's purchase records must show the batch number. For Schedule C, H and H1 medicines sold on a prescription, the chemist must also write down the maker, batch number and expiry date ([source](https://indiankanoon.org/doc/147665881/)).
+- Billing programs often print more than the rule asks for. One [sample bill](https://busy.in/invoice-format/pharmacies/) has the batch number and the expiry date, but not the maker.
 - Test results come late. Half of the failed batches were listed 10 months or more after they were made ([details](TECH_STACK.md#government-list)).
 - India's official side-effect form for doctors and chemists asks for the maker, batch number, expiry date, date started and date stopped ([source](https://ipc.gov.in/images/ADR-Reporting-Form1.3.pdf)).
 
@@ -49,7 +52,7 @@ Assumptions:
 
 ### F02 Read a photo
 
-- As the keeper, I want the app to read a photo of the strip so that I don't have to type small print.
+- As the keeper, I want the app to read a photo of the strip or the box so that I don't have to type small print.
 - Given a clear photo, when I add it, then the fields are filled in and marked "please check". Nothing is saved until I confirm.
 - Failure case: the photo is not clear. The app asks for another photo or for typing, and saves nothing.
 
@@ -104,7 +107,7 @@ Assumptions:
 ### F11 Complete a cut strip
 
 - As the keeper, I want to add a missing batch number or expiry date later so that a cut strip can still be watched.
-- Given a medicine with a field marked "not readable", when I add that detail, then the list is checked again at once and the expiry pings are planned. The app tells me where to look: the rest of the strip, the QR code on the pack, the bill from that purchase, then the chemist.
+- Given a medicine with a field marked "not readable", when I add that detail, then the list is checked again at once and the expiry pings are planned. The app tells me where to look: the rest of the strip, the box and its QR code, the bill from that purchase, then the chemist.
 - Failure case: the date is not possible, such as 13/2027. The form shows the right format and keeps the old value.
 
 ## Exact words
@@ -124,8 +127,8 @@ Assumptions:
 | Not sure | "A very similar entry is on the failed list. Please check the batch number, maker, name and expiry on your strip again." |
 | Not on the list | "Not on the government list up to November 2026. This does not mean the medicine was tested or is good." |
 | The entry was removed later | "This batch was on the government's failed list (April 2026), but it is not there now. We don't know why. Please ask your doctor or chemist." |
-| No batch number | "We can't check this without a batch number. Please ask your chemist for it." |
-| No expiry date | "Expiry date not known. Please ask your chemist." |
+| No batch number | "We can't check this without a batch number. Please look on the box or the bill, or ask your chemist." |
+| No expiry date | "Expiry date not known. Please look on the box or the bill, or ask your chemist." |
 | Photo not clear | "We couldn't read this photo. Please try again or type the details." |
 
 ## Matching rules

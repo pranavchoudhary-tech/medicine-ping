@@ -28,8 +28,8 @@ The keeper adds a medicine, gets the expiry ping, marks it finished, and still g
 | Priority | Feature | Why not now |
 |---|---|---|
 | Should have | A separate sign-in for each family member, the opening date for drops and syrups, the "spurious" list, email as a backup for pings | Important, but version 1 works without them |
-| Could have | A page for the doctor, a monthly note ("5 medicines checked, no match found"), QR code reading | Useful if time remains |
-| Won't have this release | WhatsApp, bill photos, more languages, notices from single states, old-age homes, a stock check for chemists, a finder for cheaper medicines | Each one is a big piece of work on its own |
+| Could have | A page for the doctor, a monthly note ("5 medicines checked, no match found"), QR code reading, bill photos | Useful if time remains |
+| Won't have this release | WhatsApp, more languages, notices from single states, old-age homes, a stock check for chemists, a finder for cheaper medicines | Each one is a big piece of work on its own |
 | Never | A medical chatbot, warnings about mixing medicines, money from medicine makers, selling health data | They could harm people or their trust |
 
 ### One-minute demo
@@ -71,6 +71,7 @@ After step 5 the whole idea already works with typing.
 | A page for the doctor | Shows the same details as the official side-effect form | One doctor or chemist says it helps |
 | Monthly note | Shows that the app is still checking | People forget the app, because failed batches are rare |
 | QR code reading | Fills in the details of a cut strip | Packs at home have a code that holds them |
+| Bill photos | One photo could fill in several medicines | Test 4 shows that bills are easier to read than strips, and real bills name the maker |
 | Anything under "Won't have" | Reaches more people | Five homes have used version 1, and more than one asks for it |
 
 Before anyone outside the five homes uses the app, I have to check India's data protection rules and its rules for medical software. So far I have read only summaries.

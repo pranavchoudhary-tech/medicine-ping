@@ -84,7 +84,7 @@ Must be saved as one unit: a medicine with its period of use and its matches.
 
 Deletion rule: "Delete my data" removes the home and everything that belongs to it in one transaction. Government entries stay, because they hold nothing about a home.
 
-Privacy rule: a home can read only its own rows, and the home always comes from the sign-in. The strip photo is deleted after the keeper confirms the details. If an outside service ever reads the photo, the app says so before the first one is sent.
+Privacy rule: a home can read only its own rows, and the home always comes from the sign-in. The photo is deleted after the keeper confirms the details. If an outside service ever reads the photo, the app says so before the first one is sent.
 
 ## One example record
 
