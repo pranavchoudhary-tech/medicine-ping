@@ -1,0 +1,105 @@
+# Decision log
+
+Earlier entries stay here when a decision changes. The new entry links to the old one.
+
+## D01 — Both pings are one main idea
+
+- Date and owner: 28 December 2026, project maintainer
+- Status: Accepted
+- Context: An expiry date is easy to understand. A failed batch is rare, but it is more serious.
+- Alternatives: Only expiry pings, or only failed-batch pings.
+- Choice and reason: Both, from the same saved medicine. When I describe the app, expiry comes first, because it gives people a reason to start. The failed batch is the reason to choose this app over a phone reminder. Results come late, so the app also keeps the dates of use. India's [official side-effect form](https://ipc.gov.in/images/ADR-Reporting-Form1.3.pdf) asks doctors and chemists for the same dates.
+- Similar projects: [DawaShield](https://github.com/micneeraj/dawashield) and [med-cycle](https://github.com/Deeksha-coder-web/med-cycle) already have both pings. [DawaSarthi](https://github.com/AtharvS-dev/dawasarthi) has a dose log, but I did not find it used with a failed batch. I searched about 185 projects and read the closest ones. That is not proof, so I never say "first" or "only".
+- Consequences: One idea covers both needs. I have two kinds of pings to build and test.
+- Revisit when: Ten people have said which ping they want first, or a doctor says the dates don't help.
+
+## D02 — A computer in India downloads the government list
+
+- Date and owner: 28 December 2026, project maintainer
+- Status: Proposed
+- Context: The government page did not open from other countries (test 2 in [technology choices](TECH_STACK.md#evidence)).
+- Alternatives: A hosting server abroad, or a paid server in India.
+- Choice and reason: A small script on my computer. It costs nothing, and the page opens from here.
+- Consequences: If my computer is off, new results come later. The app always shows the newest month it checked.
+- Revisit when: The app gets a server in India, or the government offers an official data service.
+
+## D03 — Express and PostgreSQL with plain SQL
+
+- Date and owner: 28 December 2026, project maintainer
+- Status: Superseded in part. Express and PostgreSQL stay accepted. Prisma replaces plain SQL in [D10](#d10--prisma-for-the-database).
+- Context: I work alone and must be able to explain and fix every part.
+- Alternatives: Python with FastAPI for the server. Prisma for the database, which is in my class material.
+- Choice and reason: Express, and plain SQL with `pg`. Plain SQL and Prisma both passed all 13 checks in [test 3](TECH_STACK.md#test-3-plain-sql-or-prisma-done-on-28-december-2026), so I took the one I already know. I have used React, Express and PostgreSQL, but not Prisma. The matching rules gave almost the same results in JavaScript and in Python, so the language does not decide it.
+- Consequences: Nothing new to learn before I start. I write table changes by hand, and I have to avoid two traps with saves and dates.
+- Revisit when: I learn Prisma, or the tables change often. I looked at it again on the same day, see D10.
+
+## D04 — Fixed rules decide a match
+
+- Date and owner: 28 December 2026, project maintainer
+- Status: Proposed
+- Context: A wrong "failed" scares a family. A missed one leaves them without a warning.
+- Alternatives: Compare only the batch number, or let an AI model decide.
+- Choice and reason: The batch number, maker and medicine must all match. Batch numbers repeat: on the 12 lists, 5 of them belong to more than one maker. Fixed rules give the same answer every time, and I can explain each result.
+- Consequences: Unusual spellings come out as "not sure", and the keeper has to look again.
+- Revisit when: "Not sure" comes up often with real strips.
+
+## D05 — Photo reading is in version 1, and typing is the backup
+
+- Date and owner: 28 December 2026, project maintainer
+- Status: Proposed
+- Context: Typing small print takes long, above all for older people. I have no money for a paid reader.
+- Alternatives: Typing only, or a paid AI vision model from the start.
+- Choice and reason: Test the free Tesseract.js first. The keeper confirms every field, because one wrong character can hide a failed batch.
+- Consequences: The free reader may do badly on shiny strips. I need about 50 strip photos to know.
+- Revisit when: It reads fewer than 40 of 50 batch numbers right (N02).
+
+## D06 — Browser notifications first, email later
+
+- Date and owner: 28 December 2026, project maintainer
+- Status: Proposed
+- Context: The family must hear about a ping without opening the app, and I can spend Rs 0.
+- Alternatives: Email, SMS or WhatsApp.
+- Choice and reason: Browser notifications have no cost for each message, and I can try them on my own computer.
+- Consequences: People must allow them. On an iPhone the app must be on the Home Screen first. Every alert also stays in the app.
+- Revisit when: Pings don't arrive in the test with five homes.
+
+## D07 — One shared account for each home
+
+- Date and owner: 28 December 2026, project maintainer
+- Status: Proposed
+- Context: The whole family should get the pings.
+- Alternatives: A separate sign-in for each member.
+- Choice and reason: One account is the smallest thing that works for a family.
+- Consequences: The family shares one password, and the app can't tell who changed what.
+- Revisit when: Two of the five homes ask for separate sign-ins.
+
+## D08 — Save a cut strip, but never guess
+
+- Date and owner: 28 December 2026, project maintainer
+- Status: Proposed
+- Context: The chemist cuts the strip and keeps the part with the expiry date. Without the batch number, no failed batch can be found.
+- Alternatives: Refuse a strip with missing details, or guess the date from the batch number.
+- Choice and reason: Save it as "not readable" and help the keeper find the detail later (F11). A guess could tell a family something wrong, and a batch number alone can't give the date.
+- Consequences: A cut strip gets no pings until the details are added. The app tells people to take the photo before the strip is cut.
+- Revisit when: I know how many strips at home still show both details.
+
+## D09 — The first demo runs on my own computer
+
+- Date and owner: 28 December 2026, project maintainer
+- Status: Proposed
+- Context: For now I spend Rs 0 and don't test on phones.
+- Alternatives: A free hosting plan, or a paid server in India.
+- Choice and reason: Everything runs in one place, the government page opens from here, and browsers allow notifications on localhost.
+- Consequences: Nobody else can use the app yet.
+- Revisit when: Version 1 is ready for five homes.
+
+## D10 — Prisma for the database
+
+- Date and owner: 28 December 2026, project maintainer
+- Status: Accepted. It replaces the plain SQL part of [D03](#d03--express-and-postgresql-with-plain-sql).
+- Context: I had chosen plain SQL mostly because I already know it. That reason was about me, so I looked again at which one is better for the app.
+- Alternatives: Plain SQL with `pg`. I did not test Drizzle or Knex.
+- Choice and reason: Prisma. It passed the same 13 checks as plain SQL, and the whole monthly job ran right with the real lists ([test 3](TECH_STACK.md#test-3-plain-sql-or-prisma-done-on-28-december-2026)). It keeps days right by itself, saves a medicine and its dates together in one step, and writes table changes for me. The code that saves and finds medicines took 43 lines instead of 94.
+- Version: Exactly 7.10.1, which is the one I tested. My class uses 6.19.0, but the last update of version 6 is from April 2026. The newest, 8.0.1, is from 22 December 2026 and not tested. The same database code ran on 6 and 7. Only the setup differs: version 7 needs a `prisma.config` file and the package `@prisma/adapter-pg`.
+- Consequences: Less code to write, and its traps show an error or a warning. I have to learn Prisma first, and there is more to set up. The rules for saves, days and table changes are in the [engineering practices](BEST_PRACTICES.md).
+- Revisit when: I can't explain the first save after I build it. Going back later means writing the database code again. The [scored comparison](TECH_STACK.md#scored-comparison-plain-sql-or-prisma) shows how close it is.

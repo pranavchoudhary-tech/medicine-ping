@@ -1,0 +1,36 @@
+# Medicine Ping
+
+Medicine Ping watches the medicines at home. It pings the family before a medicine expires, and when its batch fails a government test, with the dates it was taken.
+
+This is my Winter Camp project. I work on it alone.
+
+## The problem
+
+The person who looks after the medicines at home reads the small date on the strip to know if a medicine can still be used. When they miss the date, or the chemist has cut that part off, they find out too late. Then they throw the medicine away, or use it without knowing. If the batch fails a government test after they bought it, the result goes on a government page, and they would have to search it themselves. I want them to know in time. I will check this with five homes.
+
+What I saw at home:
+
+- On 26 December 2026 an expired medicine was found and thrown away.
+- There are usually 2 to 4 common medicines, and sometimes 1 or 2 of them have expired. This is my estimate, not a count.
+- The chemist cuts the strip and keeps the part with the expiry date, to show it to the next customers. I think most chemists do this, but I have not checked.
+
+One fact I still need to check: how many strips at home still show the batch number and the expiry date. Without them the app has nothing to watch.
+
+## What is different
+
+Other projects already send both pings, for example [DawaShield](https://github.com/micneeraj/dawashield). The part I add is the dates of use. A test result can come after a strip is finished, and then the family can still show the doctor when it was taken. The reasons are in D01 of the [decision log](docs/DECISIONS.md).
+
+## Project status
+
+Planning only. No app code exists yet, so there is nothing to install or run. The newest notes are in the [progress log](docs/PROGRESS.md).
+
+## Where to read
+
+1. [Requirements](docs/REQUIREMENTS.md): what the app must do, and the exact words it may use.
+2. [Roadmap](docs/ROADMAP.md): what comes first, the one-minute demo, and what I left out.
+3. [Architecture](docs/ARCHITECTURE.md): how one request works, and what is stored.
+4. [Technology choices](docs/TECH_STACK.md): the tools, the tests behind them, and the government list.
+5. [Engineering practices](docs/BEST_PRACTICES.md): how I write and check code.
+6. [Decisions](docs/DECISIONS.md): why each big choice was made.
+
+For AI assistants: [project context](AI_CONTEXT.md) and [working rules](AGENTS.md).
