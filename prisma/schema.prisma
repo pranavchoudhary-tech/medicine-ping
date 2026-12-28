@@ -1,0 +1,40 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// One monthly list, such as "2026-11". A sample list is made up for the demo.
+model ListMonth {
+  id       Int         @id @default(autoincrement())
+  month    String
+  sample   Boolean     @default(false)
+  loadedOn DateTime    @map("loaded_on") @db.Timestamptz
+  entries  ListEntry[]
+
+  @@unique([month, sample])
+  @@map("list_months")
+}
+
+// One failed batch, with the text exactly as it is on the government page.
+model ListEntry {
+  id        Int       @id @default(autoincrement())
+  monthId   Int       @map("month_id")
+  month     ListMonth @relation(fields: [monthId], references: [id], onDelete: Cascade)
+  key       String    @map("entry_key") // made from the text, so loading a list twice adds nothing
+  name      String?
+  brand     String?
+  maker     String?
+  batch     String?
+  made      String?
+  expiry    String?
+  reason    String?
+  source    String?
+  lab       String?
+  removedOn DateTime? @map("removed_on") @db.Timestamptz
+
+  @@unique([monthId, key])
+  @@map("list_entries")
+}

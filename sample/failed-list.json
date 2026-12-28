@@ -1,0 +1,17 @@
+{
+  "month": "2026-11",
+  "rows": [
+    {
+      "str_product_name": "Demozole Tablets 40 mg",
+      "str_brand_name": "Demo Tablet 40",
+      "str_batch_no": "DEMO123",
+      "dt_manufacturing_date": "Jan-2026",
+      "dt_expiry_date": "Dec-2027",
+      "str_manufactured_by": "M/s. Sample Pharma Pvt. Ltd., 1 Example Road, Sample Town",
+      "str_nsq_result": "Made up for the demo. Nobody tested this medicine.",
+      "str_reporting_source": "Sample",
+      "str_reported_by_lab_or_state": "Sample Lab",
+      "dt_reporting_month_year": "Nov-2026"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "name": "medicine-ping",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "postinstall": "prisma generate",
+    "start": "bash scripts/with-database.sh node server.js",
+    "lists": "node --env-file-if-exists=.env scripts/load-lists.js",
+    "sample": "node --env-file-if-exists=.env scripts/load-lists.js sample",
+    "measure": "bash scripts/with-database.sh node scripts/measure-rules.js",
+    "test": "TEST=yes bash scripts/with-database.sh node --test"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "@vitejs/plugin-react": "6.4.0",
+    "express": "5.3.0",
+    "prisma": "7.10.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "vite": "8.4.6"
+  }
+}
