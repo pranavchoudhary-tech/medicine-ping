@@ -1,10 +1,10 @@
 # Technology choices
 
-These are proposals until they are accepted in the [decision log](DECISIONS.md). Nothing is installed yet.
+Choices with a number are accepted in the [decision log](DECISIONS.md). The others are proposals until I build that part. Installed so far: Express 5.3.0, Prisma 7.10.1, React 19.3.1 and Vite 8.4.6, with Node.js 24 and PostgreSQL 16. The exact versions are in `package.json`.
 
 | Layer | Requirement | Options | Choice | Trade-off |
 |---|---|---|---|---|
-| Frontend | Private screens with forms and lists that change often | React with Vite, or Next.js | React with Vite | I set up the page routes myself |
+| Frontend | Private screens with forms and lists that change often | React with Vite, or Next.js | React with Vite (D11) | I set up the page routes myself |
 | Backend | Check the sign-in, check fields, decide a match | Node.js with Express, or Python with FastAPI | Express (D03) | I must keep the files and checks in order myself |
 | Database | Homes, medicines, dates and list entries are linked | PostgreSQL, or SQLite | PostgreSQL (D03) | One more program to run |
 | Database access | Save a medicine, its dates and its matches together | Plain SQL with `pg`, or Prisma | Prisma (D10) | I have to learn it, and it installs much more |
@@ -61,21 +61,30 @@ The last weight is the least certain, because I don't know yet how long I need t
 
 ## Evidence
 
-### Test 1: matching rules. Done on 28 December 2026
+### Test 1: matching rules. Done on 28 December 2026, again on 29 December 2026
 
-Question: do the rules find failed batches without blaming another medicine? I used all 2,693 entries on the 12 government lists from December 2025 to November 2026, shortened to look like a strip.
+Question: do the rules find failed batches without blaming another medicine? The first run used 12 lists. This one uses all 6,509 entries on the 59 government lists from January 2022 to November 2026, shortened to look like a strip. `npm run measure` repeats it in about 15 seconds.
 
 | What I changed | Result |
 |---|---|
-| Nothing | 2,654 failed, 10 not sure, 29 can't check because the list has no batch number of 3 or more characters |
+| Nothing | 6,324 failed, 101 not sure, 84 can't check because the list has no usable batch number |
 | Expiry date cut off | The same as above |
 | Batch number cut off | None can be checked |
-| Another medicine and maker with a failed batch number | 0 failed, 13 not sure |
-| Maker missing | 0 failed, 2,664 not sure |
-| One wrong character in the batch number | Of 2,620: 2,609 not sure, 10 missed, and 1 matched another failed batch of the same medicine |
-| Another expiry month | Of 2,656: 2,655 not sure, and 1 failed because the list has no expiry date for it |
+| Another medicine and maker with a failed batch number | 0 failed, 225 not sure |
+| Maker missing | 0 failed, 6,425 not sure |
+| Marketing company as the maker, and no ingredient | 0 failed, 6,425 not sure |
+| Look-alikes mixed up in the batch number, such as 0 and O | All 6,361 not sure |
+| One wrong character in the batch number | All 6,339 not sure |
+| Another expiry month | 6,342 not sure, 52 can't check, 4 failed because the same batch is on the lists a second time with that date or without a date |
 
-The test used the text of the lists, not real strips. The small test script is not part of this commit.
+What the numbers mean:
+
+- The 101 "not sure" have a reason. For 37 the list names no maker, such as "Under Investigation". For 64 the name has no clear medicine word, such as "RL 500 ml".
+- False alarms: each batch was also checked against all the other batches. None came out as "failed", and 12.6% came out as "not sure". This is the worst case, because failed batches often come in a row, such as PAK-640 and PAK-643.
+- One shared main word is enough. On all 71 lists since January 2021, 278 pairs of entries have the same maker and batch number. In 261 pairs a main word is also the same, and all but 2 of them are the same medicine. In one of the 2 the expiry month is different, so the app says "not sure". In the other one both medicines are on the list.
+- A known limit: 82 of 6,854 entries have a name that is broken in the middle, such as "Fexofenadin e". They can come out as "not sure".
+
+The test used the text of the lists, not real strips.
 
 ### Test 2: opening the government page. Done on 28 December 2026
 
@@ -151,7 +160,8 @@ The public page is [cdscoonline.gov.in](https://cdscoonline.gov.in/CDSCO/viewPub
 - Fields: `str_product_name`, `str_brand_name`, `str_batch_no`, `dt_manufacturing_date`, `dt_expiry_date`, `str_manufactured_by`, `str_nsq_result` (the reason), `str_reporting_source`, `str_reported_by_lab_or_state` and `dt_reporting_month_year`.
 - It is monthly, not real time. In 2026 a month's list came out around the 25th of the next month.
 - It is late. 52% of the entries were listed 10 months or more after the medicine was made. But 63% still had 12 months or more before their expiry date, so a strip can still be at home when the result comes.
-- 99.2% of the entries have the name, maker, batch number and both dates. 51% have no brand name, so the app must save the ingredient too.
+- 99.2% of the entries on the last 12 lists have the name, maker, batch number and both dates. 51% have no brand name, and on all lists since 2021 it is 80%. So the app needs the ingredient too.
+- The field names are the same on all 71 lists since January 2021. Entries with an expiry date that is not over yet go back up to 60 months (D12).
 - It is not complete. The page marks 17 to 26 states and union territories as pending each month, and only samples are tested. "Not on the list" never means "good".
 - It can change later. A copy that another open project saved on 25 November 2026 has an April entry that is not on the page now.
 - It is not an official data service. The script runs once a day at most, keeps our own copy, and stops with an error if the format changes.

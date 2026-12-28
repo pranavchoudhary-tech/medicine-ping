@@ -71,13 +71,14 @@ Assumptions:
 ### F05 Load the government lists
 
 - As the person running the app, I want to load the government lists so that saved medicines are checked against the newest one.
-- Given the November 2026 list, which had 305 entries on 28 December 2026, when I load it, then 305 entries are saved and the app shows "list checked up to November 2026". Loading it again adds only new entries, and marks entries that have left the government page as removed.
-- Failure case: the format has changed, or a month that had entries is suddenly empty. Nothing changes, the last good list stays, and I see an error.
+- Given the November 2026 list, which had 305 entries on 28 December 2026, when I load it, then 305 entries are saved and the app shows "Government lists from January 2022 to November 2026". Loading it again adds only new entries, and marks entries that have left the government page as removed.
+- The first run loads 60 months (D12 in the [decision log](DECISIONS.md)). Later runs load the newest 13 again, and any month that is missing. If a month in between is missing, the range starts after it.
+- Failure case: the format has changed, a month that had entries is suddenly empty, or more than half of its entries are gone. Nothing changes, the last good list stays, and I see an error.
 
 ### F06 Check a batch
 
 - As the keeper, I want each medicine checked against the list so that I know if its batch failed.
-- Given a saved medicine, when it is saved, corrected or a new list is loaded, then it shows one result from the [matching rules](#matching-rules) and the newest month checked.
+- Given a saved medicine, when it is saved, corrected or a new list is loaded, then it shows one result from the [matching rules](#matching-rules) and which lists were checked.
 - Failure case: the batch number is missing. The app says that it can't check. If only the maker is missing, the result is never "failed", only "not sure".
 
 ### F07 Failed-batch ping
@@ -115,7 +116,7 @@ Assumptions:
 - Never say "safe", "fake", "genuine" or "100%".
 - Never tell anyone to stop or change a medicine. Send them to a doctor or chemist.
 - A failed test does not always mean a fake or dangerous medicine. Show the official reason, and let the doctor decide.
-- Show the newest month checked with every list result.
+- Show which lists were checked with every result.
 
 | When | The app says |
 |---|---|
@@ -125,31 +126,37 @@ Assumptions:
 | On the failed list | "This batch is on the government's failed list (November 2026). Please show this to your doctor or chemist today. Don't stop a medicine on your own." |
 | Finished, then on the failed list | "A batch you finished is now on the government's failed list (November 2026). It was taken from about 3 October to 1 November 2026. Please show this to your doctor." |
 | Not sure | "A very similar entry is on the failed list. Please check the batch number, maker, name and expiry on your strip again." |
-| Not on the list | "Not on the government list up to November 2026. This does not mean the medicine was tested or is good." |
+| Not on the list | "Not on the government lists from January 2022 to November 2026. This does not mean the medicine was tested or is good." |
 | The entry was removed later | "This batch was on the government's failed list (April 2026), but it is not there now. We don't know why. Please ask your doctor or chemist." |
+| On the sample list for the demo | "This batch is on the sample list for the demo. Please show this to your doctor or chemist today. Don't stop a medicine on your own." The entry itself says: "Sample data. This entry is made up and is not on the government's list." |
+| No list is loaded | "No government list is loaded yet, so nothing can be checked. Please try again later." |
 | No batch number | "We can't check this without a batch number. Please look on the box or the bill, or ask your chemist." |
 | No expiry date | "Expiry date not known. Please look on the box or the bill, or ask your chemist." |
 | Photo not clear | "We couldn't read this photo. Please try again or type the details." |
+
+The titles above the answers are "On the failed list", "Not sure", "No longer on the list", "Not on the list" and "Can't check". No answer gets a tick or a green box, because "not on the list" does not mean that a medicine is good.
 
 ## Matching rules
 
 Clean the text first:
 
-- Batch number: capital letters, only letters and numbers, and no "B.No.", "Batch No." or "Lot No." at the start. Words such as "Not mentioned" or "NA" count as no batch number.
-- Maker: drop "M/s", "Pvt", "Ltd" and similar words, and everything after the first comma. Compare the first main word.
-- Medicine: drop numbers and words like "tablet", "IP" and "mg". One main word must match the product name or brand name on the list.
-- Small spelling differences are allowed in words longer than 4 letters, if at least 85% is the same.
+- Batch number: capital letters, only letters and numbers, and no "B.No.", "Batch No." or "Lot No." at the start. Words such as "Not mentioned" or "NA" count as no batch number. One entry can hold two numbers or a note in brackets, so each part counts.
+- Look-alikes: 0 and O, 1 and I or L, 5 and S, 8 and B, 2 and Z are easy to mix up on a shiny strip. They count as the same character, but then the result is never "failed".
+- Maker: drop "M/s", "Mfg by", "Pharma", "Pvt", "Ltd" and similar words, and the address. Compare the first main word. J.M. is the same as JM. "Not mentioned" or "Under investigation" means that the maker is not known.
+- Medicine: drop numbers, short words and words like "tablet", "sulphate" or "forte". One main word must match the product name or brand name on the list. Most entries have no brand name. If the entry has none and no ingredient was typed, the medicine is not known.
+- One wrong letter is allowed in a word of 7 letters or more.
 
 | Batch number | Maker and medicine | Expiry month | Result |
 |---|---|---|---|
 | Same | Both match | Same, or not known | On the failed list |
 | Same | Both match | Different | Not sure |
-| Same | Only one matches, or one is missing | Any | Not sure |
-| Same | Neither matches | Any | Not on the list, because batch numbers repeat |
-| One character different, or a look-alike such as 0 and O, 1 and I, 5 and S, 8 and B, 2 and Z | Both match | Any | Not sure |
+| Same | Only one matches, or something is not known | Any | Not sure |
+| Only look-alikes differ | At least one matches, or something is not known | Any | Not sure |
+| One character is wrong | One matches, and the other one matches or is not known | Same, or not known | Not sure |
+| Any of these | Neither matches | Any | Not on the list, because batch numbers repeat |
 | Missing, or under 3 characters | Any | Any | Can't check |
 
-If several entries match, "failed" wins over "not sure". If the only matching entry has been removed from the government page, the app shows the "removed later" words instead. Fixed rules decide the result, not AI (D04 in the [decision log](DECISIONS.md)). The test of these rules is in [technology choices](TECH_STACK.md#evidence).
+Anything else is "not on the list". If several entries match, "failed" wins over "not sure", and the closest number comes first. If the only entry that fits completely has been removed from the government page, the app shows the "removed later" words instead. Fixed rules decide the result, not AI (D04 in the [decision log](DECISIONS.md)). The test of these rules is in [technology choices](TECH_STACK.md#evidence).
 
 ## Date rules
 
@@ -165,11 +172,11 @@ If several entries match, "failed" wins over "not sure". If the only matching en
 
 ## Quality and access
 
-These are targets. Only N01 has been measured, with the government's lists and not with real strips ([test 1](TECH_STACK.md#evidence)).
+These are targets. N01 has been measured with the government's lists, not with real strips ([test 1](TECH_STACK.md#evidence)). N07 has been checked for the first screen.
 
 | ID | Target | How to check it | Why it matters |
 |---|---|---|---|
-| N01 Right match | Every listed batch with a usable number comes out as "failed" or "not sure". Another medicine from another maker never comes out as "failed" | Run the matching test on the last 12 lists | A missed batch or a false alarm ends the trust |
+| N01 Right match | Every listed batch with a usable number comes out as "failed" or "not sure", also with one wrong character. Another medicine from another maker never comes out as "failed" | `npm run measure`, on all lists that are loaded | A missed batch or a false alarm ends the trust |
 | N02 Photo reading | The batch number is exactly right on at least 40 of 50 photos, before correction | Compare each result with the strip | One wrong character can hide a failed batch |
 | N03 Speed | 95 of 100 list requests finish within 2 seconds | 20 people at once with 20 medicines each, on my computer | People leave a slow page |
 | N04 Privacy | Home A never sees anything from home B | Sign in as A and ask for a medicine of B | Health details are private |

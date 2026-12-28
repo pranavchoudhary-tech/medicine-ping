@@ -1,5 +1,7 @@
 # Architecture and data
 
+Built so far: the list script, the two list tables and the check of a typed batch (step 1 of the [build order](ROADMAP.md#build-order)). Everything else here is still a plan.
+
 ## User journey
 
 The keeper wants to know in time when a medicine can't be used → adds a medicine and confirms the details → sees its expiry date and list result → gets a ping later, even after the strip is finished.
@@ -18,7 +20,7 @@ Express server   --- ping text ---------------------->  push service  --->  phon
 | Part | Its job |
 |---|---|
 | Browser | Shows the screens, catches empty fields early and keeps the draft |
-| Express server | Checks who is signed in, checks every field again and decides the list result |
+| Express server | Sends the screens, checks who is signed in, checks every field again and decides the list result. All its data addresses start with `/api` |
 | PostgreSQL | Keeps homes, medicines, dates, lists and alerts |
 | List script | Runs on a computer in India, because the government page does not open everywhere (D02 in the [decision log](DECISIONS.md)) |
 | Daily job | Sends expiry pings, checks every medicine again and retries pings that failed |
@@ -26,10 +28,17 @@ Express server   --- ping text ---------------------->  push service  --->  phon
 
 ## Request path
 
+Checking a batch (built):
+
+1. Client: one form has the name, main ingredient, maker, batch number and expiry. Only the name is needed. The button shows "Checking…" while it waits. As soon as a detail changes, the old answer goes away.
+2. API: `POST /api/check` checks the fields again. An impossible expiry gets `400` with the field name. If no list is loaded, the answer is `503`.
+3. Rules: the server compares the medicine with every entry on the lists. That takes less than 0.05 seconds.
+4. Response: the result, the exact words, which lists were checked, and the official entry next to what was typed. Nothing is saved.
+
 Saving a medicine:
 
 1. Client: the "Add a medicine" screen has the name, ingredient, strength, maker, batch number, made month and expiry. The keeper picks "kept for later" or "in use". For "in use" it asks for the person, first day, tablets and tablets a day. While it waits, the button shows "Saving…" and the draft stays. Errors show next to the field.
-2. API: `POST /medicines` gets the fields and a request ID made by the browser. The server takes the home from the sign-in, never from the form. Then it checks every field again.
+2. API: `POST /api/medicines` gets the fields and a request ID made by the browser. The server takes the home from the sign-in, never from the form. Then it checks every field again.
 3. Storage: one transaction saves the medicine, its period of use and its matches with the list. All are saved, or none.
 4. Response: `201` with the medicine, its expiry date and its list result. Only then does the screen say "Saved".
 
@@ -44,9 +53,9 @@ A failed save and a lost reply look the same to the keeper. The request ID tells
 
 Loading the government lists:
 
-1. Client: once a day the list script downloads the last 12 monthly lists. It takes all 12, because old lists can change later ([evidence](TECH_STACK.md#government-list)). The newest month can still be empty, so the script skips it.
-2. API: `POST /lists` gets one month and a secret key. The server checks the key, the field names and the number of entries.
-3. Storage: one transaction for each month saves new entries, marks missing ones as removed, checks every saved medicine, and saves the matches and alerts.
+1. Client: the first time, the list script downloads the last 60 monthly lists (D12 in the [decision log](DECISIONS.md)). After that it runs once a day at most. It takes the newest 13 again, because old lists can change later ([evidence](TECH_STACK.md#government-list)), and any month the app doesn't have. The newest month can still be empty, so the script skips it.
+2. API: `POST /api/lists` gets one month and a secret key. The server checks the key, the field names and the number of entries.
+3. Storage: one transaction for each month saves new entries and marks missing ones as removed. If more than half of a list is suddenly gone, everything is undone. From step 5 on, the same transaction also checks every saved medicine, and saves the matches and alerts.
 4. Response: the number of new and removed entries. A wrong key gets `401` and a wrong format gets `400`. In both cases the last good list stays.
 
 Pings go out only after the save. If one can't be sent, the alert stays in the app and the next daily run tries again.
@@ -66,8 +75,8 @@ The server says "failed" only when the batch number, maker and medicine all matc
 | people | id | home | A nickname such as "Papa" is required and unique inside a home. No real names |
 | medicines | id | home | Name and request ID are required. Home + request ID is unique. Optional: ingredient, strength, maker, batch number, made month and expiry month. Status is "kept", "in use" or "finished". A version number goes up with each change |
 | use_periods | id | medicine, person | First day is required. Tablets and tablets a day are optional. The last day is "about" or "confirmed" |
-| list_months | id | none | The month is required and unique |
-| list_entries | id | list month | Every official field as printed, and the cleaned batch number. The removed date is optional |
+| list_months | id | none | The month is required. Month + sample is unique, so the sample list for the demo never mixes with a government list |
+| list_entries | id | list month | Every official field as printed. A key made from all fields is unique in its month, so loading a list twice adds nothing. The removed date is optional. The cleaned batch number is not stored, so a better rule also works for old entries |
 | matches | id | medicine, list entry | Medicine + entry is unique. The result is "failed" or "not sure" |
 | alerts | id | home, medicine | Medicine + kind + month is unique. The sent date and seen date are optional |
 | devices | id | home | The push address is required and unique. It is deleted when the phone signs out |

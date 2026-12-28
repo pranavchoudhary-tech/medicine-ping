@@ -3,7 +3,7 @@
 ## Foundation
 
 - [ ] Agree on users, requirements and release boundaries. Drafted. I still have to review it, and my teacher has to approve the idea.
-- [ ] Review data design and technology trade-offs. Drafted. Express, PostgreSQL and Prisma are accepted (D03 and D10). The other choices are proposals.
+- [x] Review data design and technology trade-offs. D01 to D12 are accepted in the [decision log](DECISIONS.md).
 - [x] Commit all ten Markdown files and verify the commit.
 
 ## First release
@@ -44,7 +44,7 @@ Sample data only:
 
 ### Build order
 
-1. Load the lists and check a batch (F05, F06).
+1. Load the lists and check a batch (F05, F06). Done on 29 December 2026 for a batch that is typed in. Saved medicines are checked from step 2 on.
 2. Sign in, and add a medicine by typing (F09, F01, F11).
 3. Expiry ping (F03).
 4. Dates of use and "Finished" (F04, F08).

@@ -2,6 +2,16 @@
 
 The newest entry comes first. Planned work is kept apart from finished work.
 
+## 29 December 2026 — Step 1: lists and check
+
+- Completed: Accepted D02, D04 to D09, D11 and D12. Built step 1 of the [build order](ROADMAP.md#build-order): a script loads the government lists, and one screen checks a typed batch against them. Put the code on GitHub.
+- Changed while building: The app keeps 60 lists instead of 12, because 12 would miss about 1 in 5 of the listed batches that have not expired (D12). Look-alikes such as 0 and O now count as the same character, but never give "failed". Before that, a letter O instead of a zero together with a missing ingredient gave "not on the list" for a listed batch.
+- Evidence: All 37 tests pass. The app has 6,509 entries from 59 lists, as many as the government page. The matching rules ran on all of them ([test 1](TECH_STACK.md#evidence)). The screen was checked on a laptop size, on phone sizes down to 360 px, and with only the keyboard. A fresh copy of the folder installs and starts.
+- Still untested: Real strips, a real phone, and any other computer. Nothing is saved for a home yet, and there are no pings.
+- Blocker: My teacher still has to approve the idea and tell me the last date.
+- Next action: I run it, type in the strips at home, and explain the code in my own words. After that comes step 2, sign in and add a medicine.
+- Related decisions: D02, D04, D11 and D12 in the [decision log](DECISIONS.md).
+
 ## 29 December 2026 — Where the batch number is
 
 - Completed: Asked someone who has a medical store where the batch number is. Checked the answer against the drug rules, a sample bill and the news. Changed F02, F11, D05, D08, the roadmap and test 4 to match. Put the planning files on GitHub. Ran the Prisma demo from class and saved my first row with it.

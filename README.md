@@ -16,6 +16,8 @@ What I saw at home:
 
 I also asked someone who has a medical store. They keep about 10 medicines at home. They say that the batch number is mostly on the box, and on the bill if you take one. By the [drug rules](https://cdsco.gov.in/opencms/resources/UploadCDSCOWeb/2022/drug_rules/Drugs%20Rules,%201945.pdf) (rule 96), the strip and the box must both show it, with the expiry date. So a full strip has both, and a cut piece can lose them.
 
+They also say that a store does not sell expired medicine 98% of the time, and that the other 1 or 2% may be a mistake. This is their estimate. [Rule 65](https://indiankanoon.org/doc/147665881/) (condition 17) forbids a store to sell a medicine after its date. If they are right, medicines mostly expire at home and not in the store.
+
 One fact I still need to check: how many strips at home still show the batch number and the expiry date. If they are gone, the app needs the box or the bill. Without those it has nothing to watch.
 
 ## What is different
@@ -24,7 +26,27 @@ Other projects already send both pings, for example [DawaShield](https://github.
 
 ## Project status
 
-Planning only. No app code exists yet, so there is nothing to install or run. The newest notes are in the [progress log](docs/PROGRESS.md).
+The prototype has started. Step 1 of the [build order](docs/ROADMAP.md#build-order) works: the app loads the government's failed lists and checks a batch that you type in. It does not save medicines or send pings yet. The newest notes are in the [progress log](docs/PROGRESS.md).
+
+## Run it
+
+You need a Mac with [Node.js](https://nodejs.org) 24 and PostgreSQL 16 from [Homebrew](https://brew.sh) (`brew install postgresql@16`). In this folder:
+
+```bash
+npm install
+npm start
+```
+
+Open http://localhost:4000. The app has no lists yet, so load them in a second terminal:
+
+```bash
+npm run sample
+npm run lists
+```
+
+`sample` adds one made-up batch for the demo. `lists` downloads the last 60 government lists, and that page opens from India only. Then press "Fill in the sample" and "Check this batch".
+
+`npm test` runs the tests on their own database. `npm run measure` shows how good the matching rules are on all loaded lists.
 
 ## Where to read
 

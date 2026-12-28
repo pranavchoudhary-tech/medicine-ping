@@ -10,7 +10,7 @@ Read README.md, AI_CONTEXT.md, docs/PROGRESS.md and the relevant design document
 
 ## Rules for this project
 
-- Write no app code until the ten planning files are committed and I ask for it.
+- Build one step of the [build order](docs/ROADMAP.md#build-order) at a time, and only when I ask for it. Commit and push only when I ask.
 - Never write text that calls a medicine safe, fake or genuine, or that tells anyone to stop a medicine. Use the exact words in [requirements](docs/REQUIREMENTS.md#exact-words).
 - Only the fixed matching rules may decide that a batch failed. AI may read a strip photo. It never decides a match and never fills in a missing batch number or date.
 - Never make up users, test results, numbers or reviews. Write "assumption" next to a guess.
@@ -18,4 +18,4 @@ Read README.md, AI_CONTEXT.md, docs/PROGRESS.md and the relevant design document
 - If a request goes against the [roadmap](docs/ROADMAP.md), for example adding WhatsApp, name the conflict and ask before editing.
 - If a check fails, show the output and stop. Do not hide it or change the check to make it pass.
 
-Project-specific checks: there are no build or test commands yet. For now, check that every link opens and that requirement and decision IDs match in all files.
+Project-specific checks: `npm test`, and `npm run measure` after a change to a matching rule. Also check that every link opens and that requirement and decision IDs match in all files.

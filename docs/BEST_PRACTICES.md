@@ -1,6 +1,6 @@
 # Engineering practices
 
-- Naming and modules: a file is named after its job. `rules/match.js` decides a match and `rules/dates.js` works out dates. They never touch the database or the network, so I can test them alone. Routes stay in `routes/`, database code in `db/`, the tables in `prisma/schema.prisma`, and the list script in `scripts/`. Names say what they hold, such as `expiryMonth`, `cleanBatch` and `lastDay`.
+- Naming and modules: a file is named after its job. `rules/match.js` decides a match and `rules/dates.js` works out dates. They never touch the database or the network, so I can test them alone. Routes stay in `routes/`, database code in `db/`, the tables in `prisma/schema.prisma`, the screens in `web/`, and the list script in `scripts/`. Names say what they hold, such as `expiryMonth`, `cleanBatch` and `lastDay`.
 - Validate input and permissions on the server. The browser checks too, but only to help the person sooner. The home always comes from the sign-in.
 - Keep credentials outside Git. The database password, the list key and the push keys live in `.env`. Git gets only `.env.example`, with the names and no values.
 - Use sample data in tests, screenshots and demos. No real names, bills or strip photos in Git. Logs never hold emails, nicknames or medicine names.
@@ -18,6 +18,8 @@
 
 ## First tests to write
 
+The tests for reading dates and for the match are in `tests/`. The others come with their step.
+
 | Rule | Cases |
 |---|---|
 | Dates | 03/2027 gives 31 March 2027. 02/2028 gives 29 February 2028. 13/2027 and 2027 alone are refused |
@@ -28,7 +30,11 @@
 
 ## Verification
 
-No lint, test or build commands exist yet. Until then I check that:
+- `npm test` runs all tests. They empty their tables first, so they only run on their own database.
+- `npm run measure` runs after each change to a matching rule. "Another medicine and maker" must stay at 0 failed. If another number gets worse, there must be a reason for it in [test 1](TECH_STACK.md#evidence).
+- Each new screen is checked at 360 px wide, and with only the keyboard.
+
+In the planning files I check that:
 
 - every link between the files opens
 - requirement and decision IDs match in all files

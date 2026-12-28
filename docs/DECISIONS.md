@@ -16,7 +16,7 @@ Earlier entries stay here when a decision changes. The new entry links to the ol
 ## D02 — A computer in India downloads the government list
 
 - Date and owner: 28 December 2026, project maintainer
-- Status: Proposed
+- Status: Accepted on 29 December 2026
 - Context: The government page did not open from other countries (test 2 in [technology choices](TECH_STACK.md#evidence)).
 - Alternatives: A hosting server abroad, or a paid server in India.
 - Choice and reason: A small script on my computer. It costs nothing, and the page opens from here.
@@ -36,17 +36,17 @@ Earlier entries stay here when a decision changes. The new entry links to the ol
 ## D04 — Fixed rules decide a match
 
 - Date and owner: 28 December 2026, project maintainer
-- Status: Proposed
+- Status: Accepted on 29 December 2026
 - Context: A wrong "failed" scares a family. A missed one leaves them without a warning.
 - Alternatives: Compare only the batch number, or let an AI model decide.
-- Choice and reason: The batch number, maker and medicine must all match. Batch numbers repeat: on the 12 lists, 5 of them belong to more than one maker. Fixed rules give the same answer every time, and I can explain each result.
+- Choice and reason: The batch number, maker and medicine must all match. Batch numbers repeat: on the 12 lists, 5 of them belong to more than one maker. One maker even used the number TST2301 for five injections. Fixed rules give the same answer every time, and I can explain each result.
 - Consequences: Unusual spellings come out as "not sure", and the keeper has to look again.
 - Revisit when: "Not sure" comes up often with real strips.
 
 ## D05 — Photo reading is in version 1, and typing is the backup
 
 - Date and owner: 28 December 2026, updated on 29 December 2026, project maintainer
-- Status: Proposed
+- Status: Accepted on 29 December 2026
 - Context: Typing small print takes long, above all for older people. I have no money for a paid reader. People have complained that strips are too shiny to read ([facts](REQUIREMENTS.md#problem)).
 - Alternatives: Typing only, or a paid AI vision model from the start.
 - Choice and reason: Test the free Tesseract.js first. The keeper confirms every field, because one wrong character can hide a failed batch.
@@ -56,7 +56,7 @@ Earlier entries stay here when a decision changes. The new entry links to the ol
 ## D06 — Browser notifications first, email later
 
 - Date and owner: 28 December 2026, project maintainer
-- Status: Proposed
+- Status: Accepted on 29 December 2026
 - Context: The family must hear about a ping without opening the app, and I can spend Rs 0.
 - Alternatives: Email, SMS or WhatsApp.
 - Choice and reason: Browser notifications have no cost for each message, and I can try them on my own computer.
@@ -66,7 +66,7 @@ Earlier entries stay here when a decision changes. The new entry links to the ol
 ## D07 — One shared account for each home
 
 - Date and owner: 28 December 2026, project maintainer
-- Status: Proposed
+- Status: Accepted on 29 December 2026
 - Context: The whole family should get the pings.
 - Alternatives: A separate sign-in for each member.
 - Choice and reason: One account is the smallest thing that works for a family.
@@ -76,7 +76,7 @@ Earlier entries stay here when a decision changes. The new entry links to the ol
 ## D08 — Save a cut strip, but never guess
 
 - Date and owner: 28 December 2026, updated on 29 December 2026, project maintainer
-- Status: Proposed
+- Status: Accepted on 29 December 2026
 - Context: A full strip and its box both show the batch number and the expiry date ([facts](REQUIREMENTS.md#problem)). The chemist cuts the strip and keeps the part with the expiry date, so a cut piece can lose them. Without the batch number, no failed batch can be found.
 - Alternatives: Refuse a strip with missing details, or guess the date from the batch number.
 - Choice and reason: Save it as "not readable" and help the keeper find the detail later, on the box or the bill (F11). A guess could tell a family something wrong, and a batch number alone can't give the date.
@@ -86,7 +86,7 @@ Earlier entries stay here when a decision changes. The new entry links to the ol
 ## D09 — The first demo runs on my own computer
 
 - Date and owner: 28 December 2026, project maintainer
-- Status: Proposed
+- Status: Accepted on 29 December 2026
 - Context: For now I spend Rs 0 and don't test on phones.
 - Alternatives: A free hosting plan, or a paid server in India.
 - Choice and reason: Everything runs in one place, the government page opens from here, and browsers allow notifications on localhost.
@@ -103,3 +103,23 @@ Earlier entries stay here when a decision changes. The new entry links to the ol
 - Version: Exactly 7.10.1, which is the one I tested. My class uses 6.19.0, but the last update of version 6 is from April 2026. The newest, 8.0.1, is from 22 December 2026 and not tested. The same database code ran on 6 and 7. Only the setup differs: version 7 needs a `prisma.config` file and the package `@prisma/adapter-pg`.
 - Consequences: Less code to write, and its traps show an error or a warning. I have to learn Prisma first, and there is more to set up. The rules for saves, days and table changes are in the [engineering practices](BEST_PRACTICES.md).
 - Revisit when: I can't explain the first save after I build it. Going back later means writing the database code again. The [scored comparison](TECH_STACK.md#scored-comparison-plain-sql-or-prisma) shows how close it is.
+
+## D11 — React with Vite for the screens
+
+- Date and owner: 29 December 2026, project maintainer
+- Status: Accepted
+- Context: The screens are private, and they show forms and lists that change often.
+- Alternatives: Next.js.
+- Choice and reason: React with Vite. Next.js mainly helps pages that search engines should read, and these screens will need a sign-in.
+- Consequences: I set up the page routes myself. Vite runs inside the Express server, so one command starts everything at one address.
+- Revisit when: The app gets public pages that people should find with a search engine.
+
+## D12 — The app keeps 60 monthly lists, not 12
+
+- Date and owner: 29 December 2026, project maintainer
+- Status: Accepted
+- Context: I had planned to load the last 12 lists. But a medicine may last up to 60 months after it was made ([Drugs Rules](https://cdsco.gov.in/opencms/resources/UploadCDSCOWeb/2022/drug_rules/Drugs%20Rules,%201945.pdf), rule 96, PDF pages 107 to 108). So a failed batch can still be at home long after its result came out.
+- Alternatives: Keep 12 lists, or load every list since 2021.
+- Choice and reason: 60 lists. On 29 December 2026, 2,938 listed batches had not expired yet. With only 12 lists the app would miss 632 of them, about 1 in 5. None of them was on a list older than 60 months.
+- Consequences: The first load takes about 4 seconds. Later runs load only the newest 13 lists again. Each answer names the month of the list, so the keeper sees how old the result is.
+- Revisit when: Checking gets slow, or a medicine with a longer life turns up.
