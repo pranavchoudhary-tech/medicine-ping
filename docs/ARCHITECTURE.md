@@ -62,7 +62,7 @@ Pings go out only after the save. If one can't be sent, the alert stays in the a
 
 ## One server rule and how I would debug it
 
-The server says "failed" only when the batch number, maker and medicine all match one entry on the list. It compares the cleaned batch number, the first main word of the maker, the main words of the medicine and the expiry month. The full table is in [requirements](REQUIREMENTS.md#matching-rules).
+The server says "failed" only when the batch number, maker and medicine all match one entry on the list. If nothing is different and a box was only left empty, it asks for that detail. It compares the cleaned batch number, the first main word of the maker, the main words of the medicine and the expiry month. The full table is in [requirements](REQUIREMENTS.md#matching-rules).
 
 - It can miss a listed batch, because the text was cleaned wrongly. I would print both cleaned batch numbers and compare them letter by letter.
 - It can name the wrong medicine. I would print all the comparisons for that entry, and add the case to the tests before I change the rule.
@@ -77,7 +77,7 @@ The server says "failed" only when the batch number, maker and medicine all matc
 | use_periods | id | medicine, person | First day is required. Tablets and tablets a day are optional. The last day is "about" or "confirmed" |
 | list_months | id | none | The month is required. Month + sample is unique, so the sample list for the demo never mixes with a government list |
 | list_entries | id | list month | Every official field as printed. A key made from all fields is unique in its month, so loading a list twice adds nothing. The removed date is optional. The cleaned batch number is not stored, so a better rule also works for old entries |
-| matches | id | medicine, list entry | Medicine + entry is unique. The result is "failed" or "not sure" |
+| matches | id | medicine, list entry | Medicine + entry is unique. The result is "failed", "detail missing" or "not sure" |
 | alerts | id | home, medicine | Medicine + kind + month is unique. The sent date and seen date are optional |
 | devices | id | home | The push address is required and unique. It is deleted when the phone signs out |
 

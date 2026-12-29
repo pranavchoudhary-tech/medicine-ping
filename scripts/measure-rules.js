@@ -19,6 +19,9 @@ const strip = entry => ({
   expiry: entry.expiry,
 });
 
+// Most entries have no brand name, but a strip always has one.
+const brandOf = entry => (entry.brand === 'NA' ? 'Somebrand 10' : entry.brand);
+
 // Another medicine from another maker: nothing but the batch number may be the same.
 const words = text => new Set(text.toLowerCase().match(/[a-z]{4,}/g));
 function stranger(entry, i) {
@@ -47,8 +50,9 @@ const spoiled = {
   'Expiry date cut off': entry => ({ ...strip(entry), expiry: '' }),
   'Batch number cut off': entry => ({ ...strip(entry), batch: '' }),
   'Maker missing': entry => ({ ...strip(entry), maker: '' }),
+  'Ingredient missing': entry => ({ ...strip(entry), name: brandOf(entry), ingredient: '' }),
   'Marketing company as the maker, no ingredient': entry =>
-    ({ ...strip(entry), name: entry.brand === 'NA' ? 'Somebrand 10' : entry.brand, ingredient: '', maker: 'Big Marketing Company' }),
+    ({ ...strip(entry), name: brandOf(entry), ingredient: '', maker: 'Big Marketing Company' }),
   'Another medicine and maker with a failed batch number': (entry, i) => ({ ...stranger(entry, i), batch: entry.batch, expiry: '' }),
   'Look-alikes mixed up in the batch number': entry => lookAlikes(entry) && { ...strip(entry), batch: lookAlikes(entry) },
   'One wrong letter in the batch number': (entry, i) => {

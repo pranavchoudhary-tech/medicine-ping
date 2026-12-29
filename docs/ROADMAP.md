@@ -3,7 +3,7 @@
 ## Foundation
 
 - [ ] Agree on users, requirements and release boundaries. Drafted. I still have to review it, and my teacher has to approve the idea.
-- [x] Review data design and technology trade-offs. D01 to D12 are accepted in the [decision log](DECISIONS.md).
+- [x] Review data design and technology trade-offs. D01 to D13 are accepted in the [decision log](DECISIONS.md).
 - [x] Commit all ten Markdown files and verify the commit.
 
 ## First release
@@ -70,7 +70,7 @@ After step 5 the whole idea already works with typing.
 | Email as a backup | A ping still arrives when notifications are blocked | Pings that did not arrive in the five homes |
 | A page for the doctor | Shows the same details as the official side-effect form | One doctor or chemist says it helps |
 | Monthly note | Shows that the app is still checking | People forget the app, because failed batches are rare |
-| QR code reading | Fills in the details of a cut strip | Packs at home have a code that holds them |
+| QR code reading | One scan gives the maker, batch number and expiry date | Packs at home have a code, and my phone can read those details from it |
 | Bill photos | One photo could fill in several medicines | Test 4 shows that bills are easier to read than strips, and real bills name the maker |
 | Anything under "Won't have" | Reaches more people | Five homes have used version 1, and more than one asks for it |
 

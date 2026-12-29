@@ -14,7 +14,7 @@ function readForm(body) {
     if (form[field].length > 200) refuse(400, 'Please write less here.', field);
   }
   if (!form.name) refuse(400, 'Please write the name of the medicine.', 'name');
-  if (form.expiry && !readMonth(form.expiry)) refuse(400, 'Please write the month and year, like 03/2027.', 'expiry');
+  if (form.expiry && !readMonth(form.expiry)) refuse(400, 'Please write the month and year, like 03/2027, or leave this box empty.', 'expiry');
   return form;
 }
 
@@ -29,10 +29,10 @@ router.post('/', express.json(), async (req, res) => {
 
   res.json({
     result,
-    message: sentence(result, { list: records[0]?.entry.month, checked }),
+    message: sentence(result, { ...records[0], list: records[0]?.entry.month, checked }),
     expired: month && lastDay(month) < today() ? expired(form.name, month) : null,
     checked,
-    records: records.map(({ entry, same }) => ({
+    records: records.map(({ entry, same, missing }) => ({
       id: entry.id,
       list: inWords(entry.month.month),
       sample: entry.month.sample,
@@ -45,6 +45,7 @@ router.post('/', express.json(), async (req, res) => {
       reason: entry.reason,
       lab: entry.lab,
       same,
+      missing,
     })),
   });
 });

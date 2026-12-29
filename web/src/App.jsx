@@ -53,6 +53,14 @@ export default function App() {
     setProblem({});
   }
 
+  // Words like "NA" get selected, so typing replaces them.
+  function goTo(field) {
+    const box = formRef.current.elements[field];
+    box.closest('.field').scrollIntoView({ block: 'center' });
+    box.focus({ preventScroll: true });
+    box.select();
+  }
+
   function showProblem(message, field) {
     setProblem({ message, field });
     if (field) formRef.current.elements[field].focus();
@@ -120,12 +128,12 @@ export default function App() {
           <div className="actions">
             <button type="submit" disabled={checking}>{checking ? 'Checking…' : 'Check this batch'}</button>
             <button type="button" className="quiet" onClick={() => change(SAMPLE)}>Fill in the sample</button>
-            <p className="hint">Can't read something? Leave that box empty.</p>
+            <p className="hint">Can't read something? Leave that box empty. We tell you if we need it.</p>
           </div>
           <p className="problem" role="alert">{!problem.field && problem.message}</p>
         </form>
 
-        {answer && <Answer answer={answer} titleRef={titleRef} />}
+        {answer && <Answer answer={answer} titleRef={titleRef} onAdd={goTo} />}
       </main>
 
       <footer className="wide">

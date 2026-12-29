@@ -12,4 +12,4 @@
 
 Read [progress](docs/PROGRESS.md) and [requirements](docs/REQUIREMENTS.md). Before editing, restate the task and flag missing information. Refresh this brief when priorities change.
 
-Last checked against D01 to D12 in the [decision log](docs/DECISIONS.md) on 29 December 2026.
+Last checked against D01 to D13 in the [decision log](docs/DECISIONS.md) on 29 December 2026.

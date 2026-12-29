@@ -33,19 +33,47 @@ test('only the maker or only the medicine matches: not sure', () => {
   assert.equal(result({ name: other.name, ingredient: other.ingredient }), 'not sure');
 });
 
-test('the maker is missing: not sure, never failed', () => {
-  assert.equal(result({ maker: '' }), 'not sure');
-  assert.equal(result({}, { maker: 'Not Mentioned' }), 'not sure');
-  for (const maker of ['Not Mentioned', 'Under\nInvestigation', 'NA']) {
-    assert.equal(result({ batch: 'DEMO124' }, { maker }), 'not sure', maker);
+const noIngredient = { name: other.name, ingredient: '' };
+const asksFor = (mine, listed) => {
+  const answer = check({ ...strip, ...mine }, [{ ...entry, ...listed }]);
+  assert.equal(answer.result, 'detail missing');
+  return answer.records[0].missing;
+};
+
+test('nothing is different, only empty: the app asks for the empty boxes', () => {
+  assert.deepEqual(asksFor({ maker: '' }), ['maker']);
+  assert.deepEqual(asksFor({ maker: '', expiry: '' }), ['maker']);
+  assert.deepEqual(asksFor(noIngredient, { brand: 'NA' }), ['ingredient']);
+  assert.deepEqual(asksFor({ ...noIngredient, maker: '', expiry: '' }, { brand: 'NA' }), ['maker', 'ingredient']);
+  for (const text of ['NA', 'not readable', 'Not visible', 'Unknown', "can't read", 'cut off', '-', '?']) {
+    assert.deepEqual(asksFor({ maker: text, name: other.name, ingredient: text }, { brand: 'NA' }), ['maker', 'ingredient'], text);
   }
+});
+
+test('a box is empty, but something else is different: not sure', () => {
+  assert.equal(result({ maker: '', expiry: '11/2027' }), 'not sure');
+  assert.equal(result({ maker: '', name: other.name, ingredient: other.ingredient }), 'not sure');
+  assert.equal(result({ maker: other.maker, ...noIngredient }, { brand: 'NA' }), 'not sure');
+  for (const batch of ['DEM0123', 'DEMO124']) assert.equal(result({ batch, maker: '' }), 'not sure', batch);
+});
+
+test('the list does not name the maker: not sure, because typing more does not help', () => {
+  for (const maker of ['Not Mentioned', 'Under\nInvestigation', 'NA']) {
+    assert.equal(result({}, { maker }), 'not sure', maker);
+    assert.equal(result({ maker: '' }, { maker }), 'not sure', maker);
+    assert.equal(result({ batch: 'DEMO124' }, { maker }), 'not sure', maker);
+    assert.equal(result(noIngredient, { brand: 'NA', maker }), 'not sure', maker);
+  }
+});
+
+test('the medicine has no clear word: not sure, and no question for a box that is filled in', () => {
+  assert.equal(result(noIngredient, { name: 'RL 500 ml', brand: 'NA' }), 'not sure');
+  assert.equal(result({ name: 'ABC 50', ingredient: 'ORS' }, { brand: 'NA' }), 'not sure');
 });
 
 test('only the batch number is the same: not on the list, because numbers repeat', () => {
   assert.equal(result(other), 'not on the list');
 });
-
-const noIngredient = { name: other.name, ingredient: '' };
 
 test('look-alikes such as 0 and O: like the same number, but never failed', () => {
   for (const batch of ['DEM0123', 'DEMOI23', 'DEMOL23', 'DEM0IZ3']) assert.equal(result({ batch }), 'not sure', batch);
@@ -72,13 +100,17 @@ test('the closest number comes first', () => {
 });
 
 test('no batch number: can\'t check', () => {
-  for (const batch of ['', 'NA', 'Not mentioned', 'Unlabeled', '12']) assert.equal(result({ batch }), "can't check", batch);
+  for (const batch of ['', 'NA', 'Not mentioned', 'not readable', 'Unlabeled', '?', '12']) assert.equal(result({ batch }), "can't check", batch);
 });
 
-test('failed wins over not sure', () => {
+test('failed wins over a missing detail, and that wins over not sure', () => {
   const both = check(strip, [{ ...entry, expiry: 'Jan-2025' }, entry]);
   assert.equal(both.result, 'failed');
   assert.equal(both.records.length, 1);
+  const mine = { ...strip, ingredient: '' };
+  const noBrand = { ...entry, brand: 'NA' };
+  assert.equal(check(mine, [noBrand, entry]).result, 'failed');
+  assert.equal(check(mine, [{ ...noBrand, expiry: 'Jan-2025' }, noBrand]).result, 'detail missing');
 });
 
 test('an entry that left the page is shown as removed', () => {
@@ -126,9 +158,28 @@ test('the marketing company and no ingredient: not sure, because most entries ha
 
 test('the app never says safe, fake, genuine or 100%, and never tells anyone to stop', () => {
   const list = { month: '2026-11', sample: false };
-  const all = ['failed', 'not sure', 'removed', 'not on the list', "can't check"].map(one => sentence(one, { list, checked: 'x to y' }));
+  const all = ['failed', 'detail missing', 'not sure', 'removed', 'not on the list', "can't check"]
+    .map(one => sentence(one, { list, checked: 'x to y', same: { batch: true }, missing: ['maker', 'ingredient'] }));
   for (const text of [...all, expired('Demo Syrup', '2027-01')]) {
     assert.doesNotMatch(text.replace("Don't stop a medicine", ''), /safe|fake|genuine|100%|stop/i);
   }
   assert.match(all[0], /failed list \(November 2026\).*doctor or chemist/);
+});
+
+test('the answer names what is the same and what is missing', () => {
+  const list = { month: '2026-11', sample: false };
+  const words = (mine, listed) => {
+    const { result: found, records } = check({ ...strip, ...mine }, [{ ...entry, ...listed }]);
+    return sentence(found, { ...records[0], list });
+  };
+  assert.equal(
+    words({ maker: '' }),
+    "The batch number, medicine and expiry date are the same as on the government's failed list (November 2026). " +
+      'Please add the maker to be sure, because other medicines can have the same batch number. ' +
+      "If you can't read that, look on the box or the bill, or ask your chemist.",
+  );
+  assert.match(
+    words({ ...noIngredient, maker: '', expiry: '' }, { brand: 'NA' }),
+    /^The batch number is the same as .* Please add the maker and the main ingredient to be sure/,
+  );
 });

@@ -78,7 +78,7 @@ button.quiet:hover { background: #e3eff3; }
 /* answer */
 .answer { --tone: #3c5863; --tint: #dfe9ed; margin-top: 32px; scroll-margin-top: 24px; background: #fff; border-radius: 18px; overflow: hidden; border: 2px solid var(--tone); }
 .answer.failed { --tone: #a8201f; --tint: #a8201f; }
-.answer.not-sure, .answer.removed { --tone: #8a5300; --tint: #ffe9a8; }
+.answer.detail-missing, .answer.not-sure, .answer.removed { --tone: #8a5300; --tint: #ffe9a8; }
 .verdict { display: flex; gap: 24px; padding: 30px 32px; background: var(--tint); }
 .failed .verdict { color: #fff; }
 .sign { flex: none; width: 68px; height: 68px; border-radius: 16px; display: grid; place-items: center; font-size: 2.6rem; font-weight: 800; line-height: 1; background: var(--tone); color: #fff; }
@@ -87,6 +87,8 @@ h2 { font-size: 1.9rem; line-height: 1.2; }
 h2:focus-visible { outline: none; }
 .verdict p { font-size: 1.15rem; margin-top: 8px; max-width: 62ch; }
 .verdict .expired { font-weight: 700; }
+.verdict button { margin: 18px 12px 0 0; background: var(--tone); border-color: var(--tone); }
+.verdict button:hover { background: #6b4000; border-color: #6b4000; }
 .record { padding: 26px 32px; }
 .record + .record { border-top: 1px solid var(--line); }
 .sample { background: #e3eff3; border-radius: 10px; padding: 12px 16px; margin-bottom: 18px; font-weight: 600; }

@@ -120,6 +120,14 @@ test('a failed batch comes with the official record and the details that match',
   assert.deepEqual(records[0].same, { batch: true, maker: true, medicine: true, expiry: true });
 });
 
+test('an empty maker box: the answer asks for the maker', async () => {
+  await load(five);
+  const { result, message, records } = await check({ maker: '' });
+  assert.equal(result, 'detail missing');
+  assert.match(message, /Please add the maker to be sure/);
+  assert.deepEqual(records[0].missing, ['maker']);
+});
+
 test('wrong input names the field', async () => {
   await load(five);
   for (const [field, value] of [['name', ' '], ['expiry', '13/2027'], ['expiry', '2027'], ['maker', 'x'.repeat(201)]]) {

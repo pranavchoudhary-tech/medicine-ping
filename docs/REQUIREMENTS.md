@@ -21,7 +21,9 @@ Published facts:
 - A normal chemist's bill must show the medicine's name and quantity. Rule 65 does not ask for the batch number or expiry date on it, but the chemist's purchase records must show the batch number. For Schedule C, H and H1 medicines sold on a prescription, the chemist must also write down the maker, batch number and expiry date ([source](https://indiankanoon.org/doc/147665881/)).
 - Billing programs often print more than the rule asks for. One [sample bill](https://busy.in/invoice-format/pharmacies/) has the batch number and the expiry date, but not the maker.
 - Test results come late. Half of the failed batches were listed 10 months or more after they were made ([details](TECH_STACK.md#government-list)).
-- India's official side-effect form for doctors and chemists asks for the maker, batch number, expiry date, date started and date stopped ([source](https://ipc.gov.in/images/ADR-Reporting-Form1.3.pdf)).
+- India's official side-effect form for doctors and chemists asks for the maker, batch number, expiry date, date started and date stopped. The maker and the expiry date are marked "if known" ([source](https://ipc.gov.in/images/ADR-Reporting-Form1.3.pdf)).
+- The maker keeps the records of each batch and must show them to a drug inspector ([source](https://cdsco.gov.in/opencms/resources/UploadCDSCOWeb/2022/drug_rules/Drugs%20Rules,%201945.pdf), rule 74, PDF page 68). I found no public page where a batch number gives the expiry date.
+- The QR code or barcode on a pack must hold the name, maker, batch number and expiry date. So far only the top 300 brands need one. Vaccines and cancer medicines follow on 1 July 2027, and antimicrobials such as antibiotics on 1 July 2028 ([source](https://pib.gov.in/PressReleasePage.aspx?PRID=2277691)).
 
 Assumptions:
 
@@ -79,13 +81,13 @@ Assumptions:
 
 - As the keeper, I want each medicine checked against the list so that I know if its batch failed.
 - Given a saved medicine, when it is saved, corrected or a new list is loaded, then it shows one result from the [matching rules](#matching-rules) and which lists were checked.
-- Failure case: the batch number is missing. The app says that it can't check. If only the maker is missing, the result is never "failed", only "not sure".
+- Failure case: the batch number is missing. The app says that it can't check. If the maker or the main ingredient was left empty and nothing else is different, it asks for that detail (D13). The result is never "failed" without them.
 
 ### F07 Failed-batch ping
 
 - As the keeper, I want a ping when a batch I saved is on a new list so that I can show it to a doctor or chemist.
 - Given a saved medicine, finished or not, when a new list contains its batch number, maker and name, then the home gets one ping. It opens the official record with the maker, batch number, expiry date, and first and last day of use.
-- Failure case: the ping can't be sent. The alert still shows on the first screen, and the next daily run tries again. A "not sure" result never sends a ping. It only shows on the first screen.
+- Failure case: the ping can't be sent. The alert still shows on the first screen, and the next daily run tries again. A "not sure" or "one detail is missing" result never sends a ping. It only shows on the first screen.
 
 ### F08 Finish a medicine
 
@@ -125,6 +127,7 @@ Assumptions:
 | The expiry month is over | "Demo Syrup expired on 31 January 2027. If you still need it, please ask your chemist for a new one." |
 | On the failed list | "This batch is on the government's failed list (November 2026). Please show this to your doctor or chemist today. Don't stop a medicine on your own." |
 | Finished, then on the failed list | "A batch you finished is now on the government's failed list (November 2026). It was taken from about 3 October to 1 November 2026. Please show this to your doctor." |
+| One detail is missing | "The batch number, medicine and expiry date are the same as on the government's failed list (November 2026). Please add the maker to be sure, because other medicines can have the same batch number. If you can't read that, look on the box or the bill, or ask your chemist." It names the details that are the same, and the ones that are missing. |
 | Not sure | "A very similar entry is on the failed list. Please check the batch number, maker, name and expiry on your strip again." |
 | Not on the list | "Not on the government lists from January 2022 to November 2026. This does not mean the medicine was tested or is good." |
 | The entry was removed later | "This batch was on the government's failed list (April 2026), but it is not there now. We don't know why. Please ask your doctor or chemist." |
@@ -134,13 +137,13 @@ Assumptions:
 | No expiry date | "Expiry date not known. Please look on the box or the bill, or ask your chemist." |
 | Photo not clear | "We couldn't read this photo. Please try again or type the details." |
 
-The titles above the answers are "On the failed list", "Not sure", "No longer on the list", "Not on the list" and "Can't check". No answer gets a tick or a green box, because "not on the list" does not mean that a medicine is good.
+The titles above the answers are "On the failed list", "One detail is missing" (or "Two details are missing"), "Not sure", "No longer on the list", "Not on the list" and "Can't check". No answer gets a tick or a green box, because "not on the list" does not mean that a medicine is good.
 
 ## Matching rules
 
 Clean the text first:
 
-- Batch number: capital letters, only letters and numbers, and no "B.No.", "Batch No." or "Lot No." at the start. Words such as "Not mentioned" or "NA" count as no batch number. One entry can hold two numbers or a note in brackets, so each part counts.
+- Batch number: capital letters, only letters and numbers, and no "B.No.", "Batch No." or "Lot No." at the start. Words such as "Not mentioned", "NA" or "not readable" count as an empty box, here and in the lines below. One entry can hold two numbers or a note in brackets, so each part counts.
 - Look-alikes: 0 and O, 1 and I or L, 5 and S, 8 and B, 2 and Z are easy to mix up on a shiny strip. They count as the same character, but then the result is never "failed".
 - Maker: drop "M/s", "Mfg by", "Pharma", "Pvt", "Ltd" and similar words, and the address. Compare the first main word. J.M. is the same as JM. "Not mentioned" or "Under investigation" means that the maker is not known.
 - Medicine: drop numbers, short words and words like "tablet", "sulphate" or "forte". One main word must match the product name or brand name on the list. Most entries have no brand name. If the entry has none and no ingredient was typed, the medicine is not known.
@@ -150,13 +153,14 @@ Clean the text first:
 |---|---|---|---|
 | Same | Both match | Same, or not known | On the failed list |
 | Same | Both match | Different | Not sure |
-| Same | Only one matches, or something is not known | Any | Not sure |
+| Same | Nothing is different, but the maker or the main ingredient was not typed | Same, or not known | One detail is missing |
+| Same | Only one matches, or the list does not give the other one | Any | Not sure |
 | Only look-alikes differ | At least one matches, or something is not known | Any | Not sure |
 | One character is wrong | One matches, and the other one matches or is not known | Same, or not known | Not sure |
 | Any of these | Neither matches | Any | Not on the list, because batch numbers repeat |
 | Missing, or under 3 characters | Any | Any | Can't check |
 
-Anything else is "not on the list". If several entries match, "failed" wins over "not sure", and the closest number comes first. If the only entry that fits completely has been removed from the government page, the app shows the "removed later" words instead. Fixed rules decide the result, not AI (D04 in the [decision log](DECISIONS.md)). The test of these rules is in [technology choices](TECH_STACK.md#evidence).
+Anything else is "not on the list". If several entries match, "failed" wins over "one detail is missing", and that wins over "not sure", and the closest number comes first. If the only entry that fits completely has been removed from the government page, the app shows the "removed later" words instead. Fixed rules decide the result, not AI (D04 in the [decision log](DECISIONS.md)). The test of these rules is in [technology choices](TECH_STACK.md#evidence).
 
 ## Date rules
 
@@ -176,7 +180,7 @@ These are targets. N01 has been measured with the government's lists, not with r
 
 | ID | Target | How to check it | Why it matters |
 |---|---|---|---|
-| N01 Right match | Every listed batch with a usable number comes out as "failed" or "not sure", also with one wrong character. Another medicine from another maker never comes out as "failed" | `npm run measure`, on all lists that are loaded | A missed batch or a false alarm ends the trust |
+| N01 Right match | Every listed batch with a usable number comes out as "failed", "one detail is missing" or "not sure", also with one wrong character. Another medicine from another maker never comes out as "failed" | `npm run measure`, on all lists that are loaded | A missed batch or a false alarm ends the trust |
 | N02 Photo reading | The batch number is exactly right on at least 40 of 50 photos, before correction | Compare each result with the strip | One wrong character can hide a failed batch |
 | N03 Speed | 95 of 100 list requests finish within 2 seconds | 20 people at once with 20 medicines each, on my computer | People leave a slow page |
 | N04 Privacy | Home A never sees anything from home B | Sign in as A and ask for a medicine of B | Health details are private |

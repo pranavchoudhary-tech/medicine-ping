@@ -2,6 +2,15 @@
 
 The newest entry comes first. Planned work is kept apart from finished work.
 
+## 29 December 2026 — Empty boxes
+
+- Completed: Accepted D13. Tried the app with an empty box and got "Not sure", which did not say what to do. Now the app names the missing detail, and a button goes to that box. "NA" or "not readable" counts as an empty box. Also looked up if one detail can give the others.
+- Evidence: All 42 tests pass. An empty box never hid a listed batch ([test 1](TECH_STACK.md#evidence)). A batch number alone can't give the expiry date, but the QR code on a pack holds both. The sources are in the [requirements](REQUIREMENTS.md#problem).
+- Still untested: Real strips, and how many packs at home have a QR code.
+- Blocker: My teacher still has to approve the idea and tell me the last date.
+- Next action: I type in the strips at home, and scan the codes on the packs with my phone to see what they show.
+- Related decisions: D13 in the [decision log](DECISIONS.md).
+
 ## 29 December 2026 — Step 1: lists and check
 
 - Completed: Accepted D02, D04 to D09, D11 and D12. Built step 1 of the [build order](ROADMAP.md#build-order): a script loads the government lists, and one screen checks a typed batch against them. Put the code on GitHub.

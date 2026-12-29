@@ -67,11 +67,12 @@ Question: do the rules find failed batches without blaming another medicine? The
 
 | What I changed | Result |
 |---|---|
-| Nothing | 6,324 failed, 101 not sure, 84 can't check because the list has no usable batch number |
+| Nothing | 6,324 failed, 97 not sure, 4 with one detail missing, 84 can't check because the list has no usable batch number |
 | Expiry date cut off | The same as above |
 | Batch number cut off | None can be checked |
-| Another medicine and maker with a failed batch number | 0 failed, 225 not sure |
-| Maker missing | 0 failed, 6,425 not sure |
+| Another medicine and maker with a failed batch number | 0 failed, 226 not sure |
+| Maker left empty | 0 failed, 6,328 with one detail missing, 97 not sure |
+| Main ingredient left empty | 1,261 failed because the list has the brand name, 5,112 with one detail missing, 52 not sure |
 | Marketing company as the maker, and no ingredient | 0 failed, 6,425 not sure |
 | Look-alikes mixed up in the batch number, such as 0 and O | All 6,361 not sure |
 | One wrong character in the batch number | All 6,339 not sure |
@@ -79,7 +80,9 @@ Question: do the rules find failed batches without blaming another medicine? The
 
 What the numbers mean:
 
-- The 101 "not sure" have a reason. For 37 the list names no maker, such as "Under Investigation". For 64 the name has no clear medicine word, such as "RL 500 ml".
+- An empty box never hid a listed batch. Without the expiry date the answer stays the same. Without the maker or the main ingredient, the app finds the entry and asks for that detail (D13).
+- Batch numbers repeat. 18 numbers on the lists belong to more than one product, and for 13 of them the expiry month is different too. Number 124 is on a vitamin capsule and on a syrup. So a batch number alone can't give the expiry date.
+- The 101 batches that did not come out as "failed" have a reason. For 37 the maker is not clear, such as "Under Investigation". For 64 the name has no clear medicine word, such as "RL 500 ml".
 - False alarms: each batch was also checked against all the other batches. None came out as "failed", and 12.6% came out as "not sure". This is the worst case, because failed batches often come in a row, such as PAK-640 and PAK-643.
 - One shared main word is enough. On all 71 lists since January 2021, 278 pairs of entries have the same maker and batch number. In 261 pairs a main word is also the same, and all but 2 of them are the same medicine. In one of the 2 the expiry month is different, so the app says "not sure". In the other one both medicines are on the list.
 - A known limit: 82 of 6,854 entries have a name that is broken in the middle, such as "Fexofenadin e". They can come out as "not sure".

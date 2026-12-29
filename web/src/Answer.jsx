@@ -4,6 +4,7 @@ const GOVERNMENT_PAGE = 'https://cdscoonline.gov.in/CDSCO/viewPublicNSQDrug';
 // There is no tick and no green, because "not on the list" doesn't mean that a medicine is good.
 const LOOKS = {
   failed: { title: 'On the failed list', sign: '!' },
+  'detail missing': { title: 'One detail is missing', sign: '+' },
   'not sure': { title: 'Not sure', sign: '?' },
   removed: { title: 'No longer on the list', sign: '?' },
   'not on the list': { title: 'Not on the list', sign: '–' },
@@ -29,7 +30,7 @@ function Row({ label, mine, listed, same, help, code }) {
 }
 
 function Record({ record, form }) {
-  const { same } = record;
+  const { same, missing } = record;
   const brand = record.brand && !/^\W*(na|nil)\W*$/i.test(record.brand) ? ` (${record.brand})` : '';
   return (
     <div className="record">
@@ -46,13 +47,19 @@ function Record({ record, form }) {
             same={same.batch}
             code
           />
-          <Row label="Made by" mine={form.maker} listed={record.maker} same={same.maker} />
+          <Row
+            label="Made by"
+            mine={form.maker}
+            listed={record.maker}
+            same={same.maker}
+            help={missing.includes('maker') && 'Add the maker'}
+          />
           <Row
             label="Medicine"
             mine={[form.name, form.ingredient].filter(Boolean).join(', ')}
             listed={record.name + brand}
             same={same.medicine}
-            help={form.ingredient ? '' : 'Add the main ingredient'}
+            help={missing.includes('ingredient') && 'Add the main ingredient'}
           />
           <Row label="Expiry" mine={form.expiry} listed={record.expiry} same={same.expiry} code />
         </tbody>
@@ -67,16 +74,22 @@ function Record({ record, form }) {
   );
 }
 
-export default function Answer({ answer, titleRef }) {
+export default function Answer({ answer, titleRef, onAdd }) {
   const { title, sign } = LOOKS[answer.result];
   const [first, ...more] = answer.records;
+  const missing = answer.result === 'detail missing' ? first.missing : [];
   return (
     <section className={`answer ${answer.result.replace(/\W+/g, '-')}`}>
       <div className="verdict">
         <span className="sign" aria-hidden="true">{sign}</span>
         <div>
-          <h2 ref={titleRef} tabIndex={-1}>{title}</h2>
+          <h2 ref={titleRef} tabIndex={-1}>{missing.length > 1 ? 'Two details are missing' : title}</h2>
           <p>{answer.message}</p>
+          {missing.map(box => (
+            <button type="button" key={box} onClick={() => onAdd(box)}>
+              {box === 'maker' ? 'Add the maker' : 'Add the main ingredient'}
+            </button>
+          ))}
           {answer.expired && <p className="expired">{answer.expired}</p>}
         </div>
       </div>

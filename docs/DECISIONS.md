@@ -80,7 +80,7 @@ Earlier entries stay here when a decision changes. The new entry links to the ol
 - Context: A full strip and its box both show the batch number and the expiry date ([facts](REQUIREMENTS.md#problem)). The chemist cuts the strip and keeps the part with the expiry date, so a cut piece can lose them. Without the batch number, no failed batch can be found.
 - Alternatives: Refuse a strip with missing details, or guess the date from the batch number.
 - Choice and reason: Save it as "not readable" and help the keeper find the detail later, on the box or the bill (F11). A guess could tell a family something wrong, and a batch number alone can't give the date.
-- Consequences: A cut strip gets no pings until the details are added. The app tells people to take the photo before the strip is cut. A bill may leave out the batch number or the maker, and without the maker the result is only "not sure".
+- Consequences: A cut strip gets no pings until the details are added. The app tells people to take the photo before the strip is cut. A bill may leave out the batch number or the maker, and without the maker the app can only ask for it (D13).
 - Revisit when: I know how many strips at home still show both details.
 
 ## D09 — The first demo runs on my own computer
@@ -123,3 +123,13 @@ Earlier entries stay here when a decision changes. The new entry links to the ol
 - Choice and reason: 60 lists. On 29 December 2026, 2,938 listed batches had not expired yet. With only 12 lists the app would miss 632 of them, about 1 in 5. None of them was on a list older than 60 months.
 - Consequences: The first load takes about 4 seconds. Later runs load only the newest 13 lists again. Each answer names the month of the list, so the keeper sees how old the result is.
 - Revisit when: Checking gets slow, or a medicine with a longer life turns up.
+
+## D13 — A box may stay empty, and the app asks only when it matters
+
+- Date and owner: 29 December 2026, project maintainer
+- Status: Accepted
+- Context: I left the maker empty and got "Not sure, please check again". Nothing was wrong with what I had typed. One box was only empty.
+- Alternatives: Make every box required, or keep "not sure" for both cases.
+- Choice and reason: Only the name and the batch number are always needed. An empty box never hid one of the 6,425 listed batches ([test 1](TECH_STACK.md#evidence)). The app asks for the maker or the main ingredient only when the batch number is on the list. A cut strip may not show them, and a required box would make people guess or give up. The [official side-effect form](https://ipc.gov.in/images/ADR-Reporting-Form1.3.pdf) also says "if known" for the maker and the expiry date.
+- Consequences: There is one more answer, "One detail is missing". It stays open when the detail is not on the strip, the box or the bill.
+- Revisit when: People leave boxes empty that they could have read.
