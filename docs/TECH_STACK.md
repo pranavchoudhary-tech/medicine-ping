@@ -14,7 +14,7 @@ Choices with a number are accepted in the [decision log](DECISIONS.md). The othe
 | Pings | Reach the family with no cost for each message | Browser notifications, or email | Browser notifications (D06) | On an iPhone they work only after the app is added to the Home Screen |
 | Government list | The page does not open from other countries | A script on my computer, or a paid server in India | A script on my computer (D02) | No new list while it is off |
 | Daily job | Pings on the right day in India time | The computer's own scheduler, or a timer inside the server | The computer's own scheduler | A missed day is caught up on the next run |
-| Hosting | Show a demo for Rs 0 | My computer, or a free hosting plan | My computer (D09) | Nobody else can use it yet |
+| Hosting | Others can open the app for Rs 0 | Vercel, AWS Amplify, Render or Netlify | My computer for now (D09). Vercel, with the database at Neon, when CDSCO agrees (D14) | Nobody else can use it yet |
 | Testing | Wrong matches and mixed-up homes would hurt people | Node's built-in [test runner](https://nodejs.org/api/test.html), or Jest | Built-in test runner | Fewer extras |
 | Error notes | See when a list or a ping fails | A log file, or a monitoring service | A log file without names, emails or medicines | I must look at it myself |
 
@@ -148,6 +148,15 @@ I did not test Drizzle or Knex. The test scripts are not part of this commit.
 - Trial: send 10 pings with the tab closed.
 - Check: all 10 arrive within a minute.
 - On an iPhone, the app must be on the [Home Screen](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/) first.
+
+### Test 6: going online. Done on 29 December 2026
+
+- Question: does the app give the same answers on a host, and how long do people wait there?
+- Setup: I built the project with Vercel's own tool, without an account. A small server then ran only the files from that build, with an empty database.
+- The list script sent all 59 lists over https. All 502 strips I checked got the same answer as from the app on my computer. A wrong key was refused.
+- Before, every check read all 6,510 entries, about 2.5 MB. Neon's free plan [stops at 5 GB a month](https://neon.com/docs/introduction/plans), so after about 2,000 checks. Now the entries stay in memory, and only the first check reads them. Each one after that needs about 8 KB.
+- Waiting time: I opened 24 public Express projects on each host, once each. 22 answered on both. On Render, 9 of the 22 needed 14 to 48 seconds. On Vercel, all 22 answered within 4 seconds.
+- Not tested: the real Vercel and Neon.
 
 ## Government list
 

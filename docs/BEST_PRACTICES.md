@@ -33,6 +33,7 @@ The tests for reading dates and for the match are in `tests/`. The others come w
 - `npm test` runs all tests. They empty their tables first, so they only run on their own database.
 - `npm run measure` runs after each change to a matching rule. "Another medicine and maker" must stay at 0 failed. If another number gets worse, there must be a reason for it in [test 1](TECH_STACK.md#evidence).
 - Each new screen is checked at 360 px wide, and with only the keyboard.
+- Once the app is online, every push to `main` goes live. So all checks run before the push.
 
 In the planning files I check that:
 

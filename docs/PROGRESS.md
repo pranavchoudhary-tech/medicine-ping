@@ -2,6 +2,15 @@
 
 The newest entry comes first. Planned work is kept apart from finished work.
 
+## 29 December 2026 — Ready to go online, after permission
+
+- Completed: Compared four free hosts, and made the app ready for Vercel and Neon. The server keeps the lists in memory now, and `npm run lists online` sends them to the online app. Read CDSCO's copyright page: I have to ask before the app shows its entries online. Until then the repository shows the app, so the README has pictures now.
+- Evidence: All 43 tests pass. A build with Vercel's own tool gave the same answers as my computer for all 502 strips ([test 6](TECH_STACK.md#evidence)). I searched the repository and its history for the batch numbers, makers and brand names from the lists. Only five batch numbers are in it, as examples.
+- Still untested: The real host, and a real phone.
+- Blocker: My teacher still has to approve the idea and tell me the last date.
+- Next action: I ask CDSCO if I may show its entries online, and type in the strips at home.
+- Related decisions: D14 in the [decision log](DECISIONS.md).
+
 ## 29 December 2026 — Empty boxes
 
 - Completed: Accepted D13. Tried the app with an empty box and got "Not sure", which did not say what to do. Now the app names the missing detail, and a button goes to that box. "NA" or "not readable" counts as an empty box. Also looked up if one detail can give the others.

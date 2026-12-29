@@ -1,4 +1,6 @@
 node_modules/
+web/dist/
+.vercel/
 .postgres/
 .env
 .DS_Store

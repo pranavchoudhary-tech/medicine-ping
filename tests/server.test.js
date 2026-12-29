@@ -6,6 +6,7 @@ assert.match(process.env.DATABASE_URL || '', /medicine_ping_test$/, 'Run the tes
 process.env.LIST_KEY = 'key for the tests';
 const { default: app } = await import('../app.js');
 const { prisma } = await import('../db/client.js');
+const { allEntries } = await import('../db/lists.js');
 
 let server, address;
 before(async () => {
@@ -81,6 +82,16 @@ test('an entry that leaves the page is marked as removed, and can come back', as
   assert.match(gone.message, /it is not there now/);
   await load(five);
   assert.equal((await check()).result, 'failed');
+});
+
+test('the entries are read from the database only after a list was saved', async () => {
+  await load(five);
+  const first = await allEntries();
+  assert.equal(await allEntries(), first);
+  await load([...five, row('A5005')]);
+  assert.equal((await allEntries()).length, 6);
+  await prisma.listMonth.deleteMany();
+  assert.deepEqual(await allEntries(), []);
 });
 
 test('a changed format, another month, an empty list or a half list changes nothing', async () => {

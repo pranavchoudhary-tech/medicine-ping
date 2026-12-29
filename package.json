@@ -4,11 +4,12 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=24"
+    "node": "24.x"
   },
   "scripts": {
     "postinstall": "prisma generate",
     "start": "bash scripts/with-database.sh node server.js",
+    "build": "vite build",
     "lists": "node --env-file-if-exists=.env scripts/load-lists.js",
     "sample": "node --env-file-if-exists=.env scripts/load-lists.js sample",
     "measure": "bash scripts/with-database.sh node scripts/measure-rules.js",

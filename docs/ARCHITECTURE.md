@@ -26,6 +26,10 @@ Express server   --- ping text ---------------------->  push service  --->  phon
 | Daily job | Sends expiry pings, checks every medicine again and retries pings that failed |
 | Push service | Belongs to the browser maker. It carries the ping to the phone or computer |
 
+The server keeps the list entries in memory and reads them again only after a list was saved.
+
+The app is not online yet (D14). There, Vercel will send the screens and run the Express server as one function, `api/index.js`. PostgreSQL will be at Neon. Both will be in Singapore, so they are close to each other.
+
 ## Request path
 
 Checking a batch (built):

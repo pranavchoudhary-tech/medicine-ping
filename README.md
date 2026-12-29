@@ -4,6 +4,10 @@ Medicine Ping watches the medicines at home. It pings the family before a medici
 
 This is my Winter Camp project. I work on it alone.
 
+![The app with a sample strip. The boxes hold its name, main ingredient, maker, batch number and expiry date.](docs/pictures/form.png)
+
+The medicine in the pictures is made up.
+
 ## The problem
 
 The person who looks after the medicines at home reads the small date on the strip to know if a medicine can still be used. When they miss the date, or the chemist has cut that part off, they find out too late. Then they throw the medicine away, or use it without knowing. If the batch fails a government test after they bought it, the result goes on a government page, and they would have to search it themselves. I want them to know in time. I will check this with five homes.
@@ -26,7 +30,7 @@ Other projects already send both pings, for example [DawaShield](https://github.
 
 ## Project status
 
-The prototype has started. Step 1 of the [build order](docs/ROADMAP.md#build-order) works: the app loads the government's failed lists and checks a batch that you type in. It does not save medicines or send pings yet. The newest notes are in the [progress log](docs/PROGRESS.md).
+The prototype has started. Step 1 of the [build order](docs/ROADMAP.md#build-order) works: the app loads the government's failed lists and checks a batch that you type in. It does not save medicines or send pings yet, and it is not online. The newest notes are in the [progress log](docs/PROGRESS.md).
 
 ## Run it
 
@@ -44,9 +48,28 @@ npm run sample
 npm run lists
 ```
 
-`sample` adds one made-up batch for the demo. `lists` downloads the last 60 government lists, and that page opens from India only. Then press "Fill in the sample" and "Check this batch".
+`sample` adds one made-up batch for the demo. `lists` downloads the last 60 government lists, and that page opens from India only. Then press "Fill in the sample" and "Check this batch". The answer looks like this:
+
+![The answer "On the failed list" for the sample batch, with the strip and the list side by side.](docs/pictures/answer.png)
 
 `npm test` runs the tests on their own database. `npm run measure` shows how good the matching rules are on all loaded lists.
+
+## The government lists
+
+The failed lists come from CDSCO (Central Drugs Standard Control Organization), the government office for medicines. This project has no connection to it.
+
+- The lists are not in this repository. `npm run lists` downloads them from [the official page](https://cdscoonline.gov.in/CDSCO/viewPublicNSQDrug) to your own computer.
+- CDSCO [asks for permission](https://cdsco.gov.in/opencms/opencms/en/Copyright-Policy/) before its content is copied. I have to ask before the app goes online. Until then this repository shows it with pictures.
+- The app only shows what a list says. If a batch is not on the lists, this does not mean the medicine was tested or is good. Please ask a doctor or chemist.
+
+## Put it online
+
+This waits for the permission above. The settings for [Vercel](https://vercel.com) are in `vercel.json`. The Vercel project needs a Neon database, which brings its own address, and the `LIST_KEY` from `.env`. The government page opens from India only, so the lists come from my computer. Write the address of the online app into `.env` as `ONLINE_URL`, then run:
+
+```bash
+npm run sample online
+npm run lists online
+```
 
 ## Where to read
 

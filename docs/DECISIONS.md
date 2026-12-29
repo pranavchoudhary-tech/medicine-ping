@@ -133,3 +133,16 @@ Earlier entries stay here when a decision changes. The new entry links to the ol
 - Choice and reason: Only the name and the batch number are always needed. An empty box never hid one of the 6,425 listed batches ([test 1](TECH_STACK.md#evidence)). The app asks for the maker or the main ingredient only when the batch number is on the list. A cut strip may not show them, and a required box would make people guess or give up. The [official side-effect form](https://ipc.gov.in/images/ADR-Reporting-Form1.3.pdf) also says "if known" for the maker and the expiry date.
 - Consequences: There is one more answer, "One detail is missing". It stays open when the detail is not on the strip, the box or the bill.
 - Revisit when: People leave boxes empty that they could have read.
+
+## D14 — The app goes online with Vercel and Neon
+
+- Date and owner: 29 December 2026, project maintainer
+- Status: Proposed. It waits for CDSCO's permission, and would then replace D09.
+- Context: Others should be able to open the app, and it should still cost Rs 0. Step 1 saves nothing that people type, so no personal data goes online.
+- Alternatives: AWS Amplify, Render or Netlify.
+- Choice and reason: Vercel runs [Express apps](https://vercel.com/docs/frameworks/backend/express), and my test gave the same answers as on my computer ([test 6](TECH_STACK.md#evidence)). Neon keeps the PostgreSQL database and [wakes it up by itself](https://neon.com/docs/introduction/scale-to-zero).
+- Why not AWS Amplify: The new version puts the app and PostgreSQL in one place. But its [guide](https://docs.aws.amazon.com/amplify/latest/userguide/frameworks.html) does not name Express, so I would have to write my server again. Its free database also [stops after 7 days without use](https://docs.aws.amazon.com/amplify/latest/userguide/backend-capacity.html), until I start it with a command.
+- Why not Render or Netlify: A free app on Render [sleeps after 15 minutes](https://render.com/docs/free) and needs about a minute to wake up. On Netlify all my sites share [one monthly limit](https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/how-credits-work/), so this app could take the others offline.
+- Consequences: It is free only for [personal or non-commercial use](https://vercel.com/legal/terms). Every push to `main` goes live. New lists still come from my computer (D02).
+- Still open: CDSCO [asks for permission](https://cdsco.gov.in/opencms/opencms/en/Copyright-Policy/) before its content is copied. This rule is on its main site, and the page with the lists has no rule of its own. About links, [one page](https://cdsco.gov.in/opencms/opencms/en/terms_conditions/) allows them and [another](https://cdsco.gov.in/opencms/opencms/en/Hyperlink/) wants permission. So I have to ask about both. Until then the demo stays on my computer. The repository has no lists in it, only pictures with a made-up medicine.
+- Revisit when: The app earns money, or step 2 is ready, because then health details go online.

@@ -49,6 +49,16 @@ export async function listsLoaded() {
   return { months, checked: `${inWords(from)} to ${inWords(months[0])}`, loadedOn: lists[0].loadedOn };
 }
 
-export function allEntries() {
-  return prisma.listEntry.findMany({ include: { month: true }, orderBy: { month: { month: 'desc' } } });
+let kept = { version: null, entries: [] };
+
+// The entries stay in memory. Reading all of them for every check would use up the free online database.
+export async function allEntries() {
+  const lists = await prisma.listMonth.findMany({ orderBy: { id: 'asc' } });
+  // Every save changes the time of its list, so the next check reads the new entries.
+  const version = lists.map(list => `${list.id} ${list.loadedOn.getTime()}`).join();
+  if (version !== kept.version) {
+    const entries = await prisma.listEntry.findMany({ include: { month: true }, orderBy: { month: { month: 'desc' } } });
+    kept = { version, entries };
+  }
+  return kept.entries;
 }

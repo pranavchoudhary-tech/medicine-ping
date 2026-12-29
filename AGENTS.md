@@ -10,7 +10,7 @@ Read README.md, AI_CONTEXT.md, docs/PROGRESS.md and the relevant design document
 
 ## Rules for this project
 
-- Build one step of the [build order](docs/ROADMAP.md#build-order) at a time, and only when I ask for it. Commit and push only when I ask.
+- Build one step of the [build order](docs/ROADMAP.md#build-order) at a time, and only when I ask for it. Commit and push only when I ask. Once the app is online, a push to `main` goes live.
 - Never write text that calls a medicine safe, fake or genuine, or that tells anyone to stop a medicine. Use the exact words in [requirements](docs/REQUIREMENTS.md#exact-words).
 - Only the fixed matching rules may decide that a batch failed. AI may read a strip photo. It never decides a match and never fills in a missing batch number or date.
 - Never make up users, test results, numbers or reviews. Write "assumption" next to a guess.

@@ -74,4 +74,4 @@ After step 5 the whole idea already works with typing.
 | Bill photos | One photo could fill in several medicines | Test 4 shows that bills are easier to read than strips, and real bills name the maker |
 | Anything under "Won't have" | Reaches more people | Five homes have used version 1, and more than one asks for it |
 
-Before anyone outside the five homes uses the app, I have to check India's data protection rules and its rules for medical software. So far I have read only summaries.
+Before the app goes online, I have to ask CDSCO if I may show its entries (D14). Before step 2 goes online, I have to check India's data protection rules, because then the app saves health details. India's guidance on medical software from July 2026 is for software with a medical purpose. Software that only stores or shows data is outside it, by [this summary](https://natlawreview.com/article/code-compliance-decoding-indias-medical-device-software-guidance). I still have to read the guidance itself.

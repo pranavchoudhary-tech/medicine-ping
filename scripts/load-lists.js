@@ -1,9 +1,18 @@
 // Downloads the government's failed lists and hands them to the app, which must be running.
 // The page opens from India only. Run this once a day at most.
+// With the word "online" the lists go to the online app and not to the one on this computer.
 import fs from 'node:fs';
 import { inWords, monthBefore, today } from '../rules/dates.js';
 
-const APP = 'http://127.0.0.1:4000/api/lists';
+const online = process.argv.includes('online');
+const address = online ? process.env.ONLINE_URL : 'http://127.0.0.1:4000';
+// Over plain http, others on the way could read the key.
+if (online && !address?.startsWith('https://')) {
+  console.error('Please write the address of the online app into .env, like ONLINE_URL="https://example.vercel.app"');
+  process.exit(1);
+}
+
+const APP = new URL('/api/lists', address);
 const PAGE = 'https://cdscoonline.gov.in/CDSCO/filteredNsqDrugTable';
 const LONGEST_LIFE = 60;    // months a medicine may last after it was made (Drugs Rules, rule 96)
 const STILL_CHANGING = 13;  // newer lists are loaded again each time, because they can change later
@@ -31,7 +40,8 @@ async function send(list) {
 }
 
 const { months: loaded } = await fetch(APP).then(answer => answer.json()).catch(() => {
-  console.error('The app is not running. Start it with npm start, then run this in a second terminal.');
+  console.error(online ? `The online app does not answer. Is ${address} right?`
+    : 'The app is not running. Start it with npm start, then run this in a second terminal.');
   process.exit(1);
 });
 

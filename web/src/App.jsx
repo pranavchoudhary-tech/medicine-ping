@@ -81,7 +81,7 @@ export default function App() {
       if (result.ok) setAnswer({ ...result, form });
       else showProblem(result.message, result.field);
     } catch {
-      showProblem('We could not check this. Please see if the app is still running, and try again.');
+      showProblem('We could not check this. Please try again in a minute.');
     }
     setChecking(false);
   }
