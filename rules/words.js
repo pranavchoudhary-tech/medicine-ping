@@ -1,6 +1,6 @@
 // Every sentence about a medicine is written here, word for word as in docs/REQUIREMENTS.md.
 // Never "safe", "fake", "genuine" or "100%", and never tell anyone to stop a medicine.
-import { inWords, lastDay } from './dates.js';
+import { inWords, isOver, lastDay } from './dates.js';
 
 const listName = ({ month, sample }) =>
   sample ? 'the sample list for the demo' : `the government's failed list (${inWords(month)})`;
@@ -27,10 +27,20 @@ export function sentence(result, { list, checked, same, missing }) {
       return `This batch was on ${listName(list)}, but it is not there now. We don't know why. Please ask your doctor or chemist.`;
     case 'not on the list':
       return `Not on the government lists from ${checked}. This does not mean the medicine was tested or is good.`;
+    case 'no list':
+      return 'No government list is loaded yet, so nothing can be checked. Please try again later.';
     default:
       return "We can't check this without a batch number. Please look on the box or the bill, or ask your chemist.";
   }
 }
 
-export const expired = (name, month) =>
-  `${name} expired on ${inWords(lastDay(month))}. If you still need it, please ask your chemist for a new one.`;
+const NEW_ONE = 'If you still need it, please ask your chemist for a new one.';
+
+export const expired = (name, month) => `${name} expired on ${inWords(lastDay(month))}. ${NEW_ONE}`;
+
+// The same for the list of medicines: a short line, and what to do now.
+export function expiryLines(month) {
+  if (!month) return ['Expiry date not known', 'Please look on the box or the bill, or ask your chemist.'];
+  const day = inWords(lastDay(month));
+  return isOver(month) ? [`Expired on ${day}`, NEW_ONE] : [`Expires on ${day}`, null];
+}

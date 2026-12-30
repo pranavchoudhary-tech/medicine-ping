@@ -1,143 +1,143 @@
 import { useEffect, useRef, useState } from 'react';
-import Answer from './Answer.jsx';
-import Strip from './Strip.jsx';
+import { ask } from './api.js';
+import Check from './Check.jsx';
+import { EMPTY, goTo } from './Form.jsx';
+import Intro from './Intro.jsx';
+import Medicines from './Medicines.jsx';
+import Save from './Save.jsx';
+import SignIn from './SignIn.jsx';
 
-const FIELDS = [
-  { id: 'name', label: 'Medicine name', hint: 'The big name on the strip' },
-  { id: 'ingredient', label: 'Main ingredient', hint: 'In the small print, like Paracetamol' },
-  { id: 'maker', label: 'Made by', hint: 'After "Mfd. by", not "Marketed by"' },
-  { id: 'batch', label: 'Batch number', hint: 'After "B.No." or "Batch"' },
-  { id: 'expiry', label: 'Expiry', hint: 'Month and year, like 03/2027' },
-];
-const EMPTY = { name: '', ingredient: '', maker: '', batch: '', expiry: '' };
-const SAMPLE = { name: 'Demo Tablet 40', ingredient: 'Demozole', maker: 'Sample Pharma', batch: 'DEMO123', expiry: '12/2027' };
-
-async function getJson(path, options) {
-  const response = await fetch(path, { signal: AbortSignal.timeout(15000), ...options });
-  return { ok: response.ok, ...(await response.json()) };
-}
-
-function ListsLoaded() {
-  const [text, setText] = useState('Looking up the government lists…');
+// The page is the part after # in the address, like #change/12, so the back button works.
+function useAddress() {
+  const [hash, setHash] = useState(location.hash);
   useEffect(() => {
-    getJson('/api/lists')
-      .then(({ ok, checked }) => {
-        if (!ok) throw new Error();
-        setText(checked ? `Government lists from ${checked}` : 'No government list is loaded yet');
-      })
-      .catch(() => setText('We could not look up the government lists'));
+    const read = () => setHash(location.hash);
+    window.addEventListener('hashchange', read);
+    return () => window.removeEventListener('hashchange', read);
   }, []);
-  return <p className="lists">{text}</p>;
+  return hash.slice(1).split('/');
 }
 
 export default function App() {
-  const [form, setForm] = useState(EMPTY);
-  const [active, setActive] = useState('');
-  const [checking, setChecking] = useState(false);
-  const [answer, setAnswer] = useState(null);
-  const [problem, setProblem] = useState({});
-  const titleRef = useRef(null);
-  const formRef = useRef(null);
+  const [address, id, box] = useAddress();
+  const [email, setEmail] = useState(); // undefined means that we don't know yet, null that nobody is signed in
+  const [medicines, setMedicines] = useState();
+  const [failed, setFailed] = useState(false);
+  const [draft, setDraft] = useState(EMPTY); // shared by the check and a new medicine, so nobody types twice
+  const [saveNow, setSaveNow] = useState(false);
+  const [saved, setSaved] = useState(null);
+  const loads = useRef(0);
+  const opened = useRef(false);
 
-  // Bring the answer into view, also for a screen reader.
-  useEffect(() => {
-    if (!answer) return;
-    titleRef.current.closest('section').scrollIntoView();
-    titleRef.current.focus({ preventScroll: true });
-  }, [answer]);
+  const waiting = email === undefined && !failed;
+  const page = address || (waiting ? 'start' : email ? 'medicines' : 'check');
+  const medicine = medicines?.find(one => String(one.id) === id);
 
-  // An old answer must never stand next to new details.
-  function change(next) {
-    setForm(next);
-    setAnswer(null);
-    setProblem({});
-  }
-
-  // Words like "NA" get selected, so typing replaces them.
-  function goTo(field) {
-    const box = formRef.current.elements[field];
-    box.closest('.field').scrollIntoView({ block: 'center' });
-    box.focus({ preventScroll: true });
-    box.select();
-  }
-
-  function showProblem(message, field) {
-    setProblem({ message, field });
-    if (field) formRef.current.elements[field].focus();
-  }
-
-  async function check(event) {
-    event.preventDefault();
-    if (!form.name.trim()) return showProblem('Please write the name of the medicine.', 'name');
-    setChecking(true);
-    setAnswer(null);
-    setProblem({});
+  // Who is signed in, and what they saved. A slow old answer never replaces a newer one.
+  async function load() {
+    const turn = ++loads.current;
     try {
-      const result = await getJson('/api/check', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(form),
-      });
-      if (result.ok) setAnswer({ ...result, form });
-      else showProblem(result.message, result.field);
+      const home = await ask('/home');
+      const list = home.email ? (await ask('/medicines')).medicines : undefined;
+      if (turn !== loads.current) return list;
+      setEmail(home.email);
+      setMedicines(list);
+      setFailed(false);
+      return list;
     } catch {
-      showProblem('We could not check this. Please try again in a minute.');
+      if (turn === loads.current) setFailed(true);
     }
-    setChecking(false);
+  }
+
+  useEffect(() => {
+    load();
+    if (address !== 'add') setSaveNow(false);
+    if (address !== 'medicines') setSaved(null);
+  }, [address]);
+
+  // A new page starts at its title, also for a screen reader.
+  useEffect(() => {
+    if (waiting) return;
+    const title = document.querySelector('h1');
+    document.title = `${title.textContent} | Medicine Ping`;
+    if (opened.current && !goTo(box)) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      title.focus({ preventScroll: true });
+    }
+    opened.current = true;
+  }, [page, id, box, email, waiting]);
+
+  function onSignIn(newEmail) {
+    setEmail(newEmail);
+    load();
+  }
+
+  // From the answer of a check, with the same details.
+  function saveChecked() {
+    setSaveNow(true);
+    location.hash = 'add';
+  }
+
+  function onSaved(newId) {
+    if (page === 'add') setDraft(EMPTY);
+    setMedicines(undefined); // the old list doesn't have it yet
+    setSaved(newId);
+    location.replace('#medicines');
+  }
+
+  function onSignedOut() {
+    setEmail(null);
+  }
+
+  async function signOut() {
+    await ask('/home/sign-out', 'POST');
+    setEmail(null);
+    setMedicines(undefined);
+    setDraft(EMPTY);
+    location.hash = 'check';
+  }
+
+  const forSave = {
+    email,
+    onSaved,
+    onSignIn,
+    onSignedOut,
+    getNewest: async wanted => (await load())?.find(one => one.id === wanted),
+  };
+
+  function show() {
+    if (page === 'start') return <Intro title="Medicine Ping" />;
+    if (page === 'check') return <Check form={draft} setForm={setDraft} onSave={saveChecked} />;
+    if (page === 'add' && !waiting) return <Save key="add" {...forSave} draft={draft} setDraft={setDraft} saveNow={saveNow} />;
+    if (page === 'change' && medicine) return <Save key={id} {...forSave} medicine={medicine} />;
+    if (email === null) return <SignIn onDone={onSignIn} />;
+    return (
+      <Medicines
+        medicines={medicines}
+        failed={failed}
+        saved={saved}
+        email={email}
+        onReload={load}
+        onSignedOut={onSignedOut}
+        signOut={signOut}
+      />
+    );
   }
 
   return (
     <>
-      <div className="top">
-        <header className="wide">
-          <p className="brand"><img src="/favicon.svg" alt="" width="40" height="40" /> Medicine Ping</p>
-          <ListsLoaded />
-        </header>
-        <div className="wide intro">
-          <div>
-            <h1>Is this batch on the failed list?</h1>
-            <p>Every month the government names the medicine batches that failed its tests. Type what is printed on your strip, and we look for it.</p>
-          </div>
-          <Strip form={form} active={active} />
+      <header>
+        <div className="wide">
+          <a className="brand" href="#check"><img src="/favicon.svg" alt="" width="40" height="40" /> Medicine Ping</a>
+          <nav>
+            <a href="#check" aria-current={page === 'check' ? 'page' : undefined}>Check a batch</a>
+            <a href="#medicines" aria-current={['check', 'start'].includes(page) ? undefined : 'page'}>My medicines</a>
+          </nav>
         </div>
-      </div>
-
-      <main className="wide">
-        <form ref={formRef} onSubmit={check} noValidate>
-          {FIELDS.map(({ id, label, hint }) => (
-            <div className={`field ${id}`} key={id}>
-              <label htmlFor={id}>{label}</label>
-              <p className="hint" id={`${id}-hint`}>{hint}</p>
-              <input
-                id={id}
-                name={id}
-                value={form[id]}
-                onChange={event => change({ ...form, [id]: event.target.value })}
-                onFocus={() => setActive(id)}
-                onBlur={() => setActive('')}
-                readOnly={checking}
-                maxLength={200}
-                autoComplete="off"
-                spellCheck={false}
-                aria-describedby={`${id}-hint ${id}-problem`}
-                aria-invalid={problem.field === id}
-              />
-              <p className="problem" id={`${id}-problem`}>{problem.field === id && problem.message}</p>
-            </div>
-          ))}
-          <div className="actions">
-            <button type="submit" disabled={checking}>{checking ? 'Checking…' : 'Check this batch'}</button>
-            <button type="button" className="quiet" onClick={() => change(SAMPLE)}>Fill in the sample</button>
-            <p className="hint">Can't read something? Leave that box empty. We tell you if we need it.</p>
-          </div>
-          <p className="problem" role="alert">{!problem.field && problem.message}</p>
-        </form>
-
-        {answer && <Answer answer={answer} titleRef={titleRef} onAdd={goTo} />}
-      </main>
-
+      </header>
+      <main>{show()}</main>
       <footer className="wide">
-        <p>The lists come from the public page of CDSCO, India's central drug office. Medicine Ping is a student project, not a government service. Nothing you type here is saved.</p>
+        <p>The lists come from the public page of CDSCO, India's central drug office. Medicine Ping is a student project, not a government service. A check saves nothing. Only the medicines in "My medicines" are kept.</p>
       </footer>
     </>
   );

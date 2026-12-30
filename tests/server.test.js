@@ -1,50 +1,12 @@
-// These tests empty the tables first, so they only run on the test database.
 import assert from 'node:assert/strict';
-import { after, before, beforeEach, test } from 'node:test';
+import { beforeEach, test } from 'node:test';
+import { allEntries } from '../db/lists.js';
+import { device, five, load, prisma, row, strip } from './start.js';
 
-assert.match(process.env.DATABASE_URL || '', /medicine_ping_test$/, 'Run the tests with: npm test');
-process.env.LIST_KEY = 'key for the tests';
-const { default: app } = await import('../app.js');
-const { prisma } = await import('../db/client.js');
-const { allEntries } = await import('../db/lists.js');
-
-let server, address;
-before(async () => {
-  server = app.listen(0, '127.0.0.1');
-  await new Promise(ready => server.once('listening', ready));
-  address = `http://127.0.0.1:${server.address().port}/api`;
-});
 beforeEach(() => prisma.listMonth.deleteMany());
-after(async () => {
-  server.close();
-  await prisma.$disconnect();
-});
 
-const row = (batch, more) => ({
-  str_product_name: 'Demozole Tablets IP 40 mg',
-  str_brand_name: 'Demo Tablet 40',
-  str_batch_no: batch,
-  dt_manufacturing_date: 'Jan-2026',
-  dt_expiry_date: 'Dec-2027',
-  str_manufactured_by: 'M/s. Sample Pharma Pvt. Ltd., 1 Example Road',
-  str_nsq_result: 'Assay',
-  str_reporting_source: 'Sample',
-  str_reported_by_lab_or_state: 'Sample Lab',
-  dt_reporting_month_year: 'Nov-2026',
-  ...more,
-});
-const five = ['DEMO123', 'A1001', 'A2002', 'A3003', 'A4004'].map(batch => row(batch));
-const strip = { name: 'Demo Tablet 40', ingredient: 'Demozole', maker: 'Sample Pharma', batch: 'DEMO123', expiry: '12/2027' };
-
-async function post(path, body, key = '') {
-  const answer = await fetch(address + path, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-list-key': key },
-    body: JSON.stringify(body),
-  });
-  return { status: answer.status, ...(await answer.json()) };
-}
-const load = (rows, more) => post('/lists', { month: '2026-11', rows, ...more }, process.env.LIST_KEY);
+const send = device();
+const post = (path, body, key) => send('POST', path, body, { 'x-list-key': key });
 const check = more => post('/check', { ...strip, ...more });
 
 test('a wrong key adds nothing', async () => {

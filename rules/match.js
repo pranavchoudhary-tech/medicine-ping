@@ -6,7 +6,7 @@ const LABEL = /^(\s*(B\.?\s*NO|(BATCH|LOT)\s*(NUMBER|NO)?)\s*[.:-]*)+/i;
 const ADDRESS = /,|\bplot\b|\bvill|\bkhasra\b|\bat\b/i;
 
 // Texts that mean "we don't know", on the list or typed by a person. A lone "-" or "?" counts too.
-const isMissing = text =>
+export const isMissing = text =>
   !/[a-z0-9]/i.test(text) ||
   /^\W*(not\s*(mention|given|available|applicable|printed|legible|known|specified|readable|visible|clear)\w*|n\W*a|n\W*m|nil|none)\W*$/i.test(text) ||
   /^\W*(unknown|unlabell?ed|under\s+investigation|spurious|unreadable|missing|cut(\s*off)?|(can\W?t|cannot|don\W?t)\s+(read|see|know))\W*$/i.test(text);

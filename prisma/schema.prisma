@@ -38,3 +38,46 @@ model ListEntry {
   @@unique([monthId, key])
   @@map("list_entries")
 }
+
+// One family with one shared sign-in.
+model Home {
+  id           Int        @id @default(autoincrement())
+  email        String     @unique
+  passwordHash String     @map("password_hash")
+  agreedOn     DateTime   @map("agreed_on") @db.Timestamptz // when they said yes to what we keep
+  tries        Int        @default(0) // passwords tried since the time below
+  triesSince   DateTime   @default(now()) @map("tries_since") @db.Timestamptz
+  sessions     Session[]
+  medicines    Medicine[]
+
+  @@map("homes")
+}
+
+// One phone or computer that is signed in. The key is a hash, so nobody can sign in with a stolen table.
+model Session {
+  key    String   @id
+  homeId Int      @map("home_id")
+  home   Home     @relation(fields: [homeId], references: [id], onDelete: Cascade)
+  endsOn DateTime @map("ends_on") @db.Timestamptz
+
+  @@index([homeId])
+  @@map("sessions")
+}
+
+// One medicine at home. A detail that nobody could read stays empty and is never guessed.
+model Medicine {
+  id         Int      @id @default(autoincrement())
+  homeId     Int      @map("home_id")
+  home       Home     @relation(fields: [homeId], references: [id], onDelete: Cascade)
+  requestId  String   @map("request_id") // from the browser, so saving twice keeps one medicine
+  version    Int      @default(1) // goes up with each change, so two phones can't overwrite each other
+  name       String
+  ingredient String?
+  maker      String?
+  batch      String?
+  expiry     String? // a month like "2027-12"
+  addedOn    DateTime @default(now()) @map("added_on") @db.Timestamptz
+
+  @@unique([homeId, requestId])
+  @@map("medicines")
+}

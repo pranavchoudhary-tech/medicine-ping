@@ -26,10 +26,15 @@ export function monthBefore(month) {
   return new Date(Date.UTC(year, number - 2, 1)).toISOString().slice(0, 7);
 }
 
+export const isOver = month => lastDay(month) < today();
+
 // The date in India, also when the computer is set to another time zone.
 export function today() {
   return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
 }
+
+// "2027-03" becomes "03/2027", like on a strip.
+export const asPrinted = month => month.split('-').reverse().join('/');
 
 // "2026-11" becomes "November 2026", and "2026-11-30" becomes "30 November 2026".
 export function inWords(date) {

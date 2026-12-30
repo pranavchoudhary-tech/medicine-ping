@@ -49,6 +49,12 @@ export async function listsLoaded() {
   return { months, checked: `${inWords(from)} to ${inWords(months[0])}`, loadedOn: lists[0].loadedOn };
 }
 
+// What a medicine is compared with.
+export async function listsNow() {
+  const [{ checked }, entries] = await Promise.all([listsLoaded(), allEntries()]);
+  return { checked, entries };
+}
+
 let kept = { version: null, entries: [] };
 
 // The entries stay in memory. Reading all of them for every check would use up the free online database.

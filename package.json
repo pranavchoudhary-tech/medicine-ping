@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": "24.x"
+    "node": "^24.7.0"
   },
   "scripts": {
     "postinstall": "prisma generate",
@@ -13,7 +13,7 @@
     "lists": "node --env-file-if-exists=.env scripts/load-lists.js",
     "sample": "node --env-file-if-exists=.env scripts/load-lists.js sample",
     "measure": "bash scripts/with-database.sh node scripts/measure-rules.js",
-    "test": "TEST=yes bash scripts/with-database.sh node --test"
+    "test": "TEST=yes bash scripts/with-database.sh node --test --test-concurrency=1"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",

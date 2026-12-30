@@ -2,13 +2,14 @@ const GOVERNMENT_PAGE = 'https://cdscoonline.gov.in/CDSCO/viewPublicNSQDrug';
 
 // The sign is there so that the colour is never the only difference.
 // There is no tick and no green, because "not on the list" doesn't mean that a medicine is good.
-const LOOKS = {
+export const LOOKS = {
   failed: { title: 'On the failed list', sign: '!' },
   'detail missing': { title: 'One detail is missing', sign: '+' },
   'not sure': { title: 'Not sure', sign: '?' },
   removed: { title: 'No longer on the list', sign: '?' },
   'not on the list': { title: 'Not on the list', sign: '–' },
   "can't check": { title: "Can't check", sign: '…' },
+  'no list': { title: "Can't check yet", sign: '…' },
 };
 
 // Shows which characters differ, because O and 0 look almost the same.
@@ -22,14 +23,14 @@ function Row({ label, mine, listed, same, help, code }) {
   return (
     <tr className={`${same === false ? 'different' : ''} ${code ? 'code' : ''}`}>
       <th scope="row">{label}</th>
-      <td data-title="Your strip">{mine || 'Not typed'}</td>
+      <td data-title="Your strip">{mine || (mine === null ? 'Not known' : 'Not typed')}</td>
       <td data-title="The list">{listed || 'Not given'}</td>
       <td><b aria-hidden="true">{sign}</b> {word}</td>
     </tr>
   );
 }
 
-function Record({ record, form }) {
+export function Record({ record, form }) {
   const { same, missing } = record;
   const brand = record.brand && !/^\W*(na|nil)\W*$/i.test(record.brand) ? ` (${record.brand})` : '';
   return (
@@ -74,12 +75,12 @@ function Record({ record, form }) {
   );
 }
 
-export default function Answer({ answer, titleRef, onAdd }) {
+export default function Answer({ answer, titleRef, onAdd, children }) {
   const { title, sign } = LOOKS[answer.result];
   const [first, ...more] = answer.records;
   const missing = answer.result === 'detail missing' ? first.missing : [];
   return (
-    <section className={`answer ${answer.result.replace(/\W+/g, '-')}`}>
+    <section className={`wide answer ${answer.result.replace(/\W+/g, '-')}`}>
       <div className="verdict">
         <span className="sign" aria-hidden="true">{sign}</span>
         <div>
@@ -103,6 +104,7 @@ export default function Answer({ answer, titleRef, onAdd }) {
       <p className="checked">
         Checked against the lists from {answer.checked}. <a href={GOVERNMENT_PAGE} target="_blank" rel="noreferrer">Open the government page</a>
       </p>
+      {children}
     </section>
   );
 }
