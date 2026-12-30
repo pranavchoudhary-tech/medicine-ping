@@ -2,6 +2,16 @@
 
 The newest entry comes first. Planned work is kept apart from finished work.
 
+## 30 December 2026 — First real strip
+
+- Completed: Checked the first real strip from home in the app. The details were read from two photos, one of each side, and typed in.
+- What the strip shows: It is a cut piece, with places for 10 of its 15 tablets. The batch number and the expiry date are printed only along one row. The other row has neither, so a family that gets only that row can't know them.
+- Evidence: The app said "Not on the list". I also searched all 6,509 entries for the brand name, the maker and the batch number, and found none of them. So the answer is right for these lists. Typing the details in 16 other ways, for example with the letter O instead of a zero, gave no false alarm.
+- Still untested: The other medicines at home, photo reading in the app, and a real phone.
+- Blocker: My teacher still has to approve the idea and tell me the last date.
+- Next action: I check the other medicines at home the same way, and count how many still show both details.
+- Related decisions: D04 and D08 in the [decision log](DECISIONS.md).
+
 ## 29 December 2026 — Ready to go online, after permission
 
 - Completed: Compared four free hosts, and made the app ready for Vercel and Neon. The server keeps the lists in memory now, and `npm run lists online` sends them to the online app. Read CDSCO's copyright page: I have to ask before the app shows its entries online. Until then the repository shows the app, so the README has pictures now.
@@ -44,7 +54,7 @@ Questions still open:
 | Question | Who can answer | What I know so far |
 |---|---|---|
 | Which medicine had expired on 26 December, how long ago, and did we still need it? | Me | It was thrown away |
-| How many strips at home still show the batch number and the date? | Me | Not counted. By the drug rules a full strip shows both |
+| How many strips at home still show the batch number and the date? | Me | 1 checked so far, a cut piece. One of its two rows shows both, the other shows neither. By the drug rules a full strip shows both |
 | Does a real bill show the batch number, the expiry date and the maker? | The person with the medical store | They say that it has the batch number. The sample bill has no maker |
 | If a finished batch fails later, would the dates help? | One doctor or chemist | My guess is sometimes. The official side-effect form asks for the same dates |
 | Which ping would you want first? | Ten people who keep medicines at home | 0 of 10 asked. My own answer is expiry, because batch results come late |
