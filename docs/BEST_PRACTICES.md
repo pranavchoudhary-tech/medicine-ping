@@ -1,7 +1,7 @@
 # Engineering practices
 
 - Naming and modules: a file is named after its job. `rules/match.js` decides a match and `rules/dates.js` works out dates. They never touch the database or the network, so I can test them alone. Routes stay in `routes/`, database code in `db/`, the tables in `prisma/schema.prisma`, the screens in `web/`, and the list script in `scripts/`. Names say what they hold, such as `expiryMonth`, `cleanBatch` and `lastDay`.
-- Validate input and permissions on the server. The browser checks too, but only to help the person sooner. The home always comes from the sign-in.
+- Validate input and permissions on the server. The browser checks too, but only to help the person sooner. The home always comes from the sign-in, and every query for a medicine has the home in it.
 - Keep credentials outside Git. The database password, the list key and the push keys live in `.env`. Git gets only `.env.example`, with the names and no values.
 - Use sample data in tests, screenshots and demos. No real names, bills or strip photos in Git. Logs never hold emails, nicknames or medicine names.
 - Save rows that belong together in one Prisma call or one `$transaction`. In [test 3](TECH_STACK.md#evidence), two separate calls left a half medicine every time the second one failed.
@@ -18,7 +18,7 @@
 
 ## First tests to write
 
-The tests for reading dates and for the match are in `tests/`. The others come with their step.
+The tests for reading dates, the match and the homes are in `tests/`. The others come with their step.
 
 | Rule | Cases |
 |---|---|

@@ -45,7 +45,7 @@ Sample data only:
 ### Build order
 
 1. Load the lists and check a batch (F05, F06). Done on 29 December 2026 for a batch that is typed in. Saved medicines are checked from step 2 on.
-2. Sign in, and add a medicine by typing (F09, F01, F11).
+2. Sign in, and add a medicine by typing (F09, F01, F11). Done on 30 December 2026.
 3. Expiry ping (F03).
 4. Dates of use and "Finished" (F04, F08).
 5. Failed-batch ping (F07).
@@ -74,4 +74,11 @@ After step 5 the whole idea already works with typing.
 | Bill photos | One photo could fill in several medicines | Test 4 shows that bills are easier to read than strips, and real bills name the maker |
 | Anything under "Won't have" | Reaches more people | Five homes have used version 1, and more than one asks for it |
 
-Before the app goes online, I have to ask CDSCO if I may show its entries (D14). Before step 2 goes online, I have to check India's data protection rules, because then the app saves health details. India's guidance on medical software from July 2026 is for software with a medical purpose. Software that only stores or shows data is outside it, by [this summary](https://natlawreview.com/article/code-compliance-decoding-indias-medical-device-software-guidance). I still have to read the guidance itself.
+## Before it goes online
+
+- Ask CDSCO if I may show its entries (D14).
+- Check India's data protection rules. Since step 2 the app saves health details.
+- Build "Delete my data" (F10), and a way to set a new password (D15).
+- Limit how many new accounts one visitor can make, and refuse common passwords (D15).
+
+India's guidance on medical software from July 2026 is for software with a medical purpose. Software that only stores or shows data is outside it, by [this summary](https://natlawreview.com/article/code-compliance-decoding-indias-medical-device-software-guidance). I still have to read the guidance itself.

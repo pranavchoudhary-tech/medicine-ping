@@ -135,9 +135,11 @@ Assumptions:
 | No list is loaded | "No government list is loaded yet, so nothing can be checked. Please try again later." |
 | No batch number | "We can't check this without a batch number. Please look on the box or the bill, or ask your chemist." |
 | No expiry date | "Expiry date not known. Please look on the box or the bill, or ask your chemist." |
+| In the list of medicines | "Expires on 31 January 2027", or "Expired on 31 January 2027" and "If you still need it, please ask your chemist for a new one." |
+| Saving with an empty box | "You can't read the batch number? Look at the rest of the strip, the box and its QR code, or the bill from that purchase, or ask your chemist. You can also add it later." |
 | Photo not clear | "We couldn't read this photo. Please try again or type the details." |
 
-The titles above the answers are "On the failed list", "One detail is missing" (or "Two details are missing"), "Not sure", "No longer on the list", "Not on the list" and "Can't check". No answer gets a tick or a green box, because "not on the list" does not mean that a medicine is good.
+The titles above the answers are "On the failed list", "One detail is missing" (or "Two details are missing"), "Not sure", "No longer on the list", "Not on the list", "Can't check", and "Can't check yet" when no list is loaded. No answer gets a tick or a green box, because "not on the list" does not mean that a medicine is good.
 
 ## Matching rules
 
@@ -176,7 +178,7 @@ Anything else is "not on the list". If several entries match, "failed" wins over
 
 ## Quality and access
 
-These are targets. N01 has been measured with the government's lists, not with real strips ([test 1](TECH_STACK.md#evidence)). N07 has been checked for the first screen.
+These are targets. N01 has been measured with the government's lists, not with real strips ([test 1](TECH_STACK.md#evidence)). N03 has been measured with sample medicines ([test 7](TECH_STACK.md#evidence)). N04 and N05 have tests in `tests/home.test.js`. N07 has been checked for every screen so far.
 
 | ID | Target | How to check it | Why it matters |
 |---|---|---|---|

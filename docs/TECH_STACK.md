@@ -8,7 +8,7 @@ Choices with a number are accepted in the [decision log](DECISIONS.md). The othe
 | Backend | Check the sign-in, check fields, decide a match | Node.js with Express, or Python with FastAPI | Express (D03) | I must keep the files and checks in order myself |
 | Database | Homes, medicines, dates and list entries are linked | PostgreSQL, or SQLite | PostgreSQL (D03) | One more program to run |
 | Database access | Save a medicine, its dates and its matches together | Plain SQL with `pg`, or Prisma | Prisma (D10) | I have to learn it, and it installs much more |
-| Sign-in | A home sees only its own medicines | Email and password, or Google sign-in | Email and password, stored only as a hash | I must look after passwords |
+| Sign-in | A home sees only its own medicines | Email and password, or Google sign-in | Email and password, stored only as a hash (D15) | I must look after passwords |
 | Photo reading | Read the maker, batch number and dates from a strip or a box | Tesseract.js, which is free, or an AI vision model, which can cost money and sends the photo out | Test Tesseract.js first (D05) | It may read shiny strips badly |
 | File storage | A photo is read only once | Keep the photo, or delete it | Delete it after the keeper confirms | I can't look at it again later |
 | Pings | Reach the family with no cost for each message | Browser notifications, or email | Browser notifications (D06) | On an iPhone they work only after the app is added to the Home Screen |
@@ -20,7 +20,7 @@ Choices with a number are accepted in the [decision log](DECISIONS.md). The othe
 
 ## Frontend
 
-All screens except sign-in are private, so search engines don't need to read them. That is the main thing Next.js would add. A phone browser can take the photo and show notifications, so version 1 needs no app store. The screens are sign-in, the medicine list with alerts on top, add a medicine, one medicine with its dates and official record, finished medicines, and settings.
+All screens except sign-in and the check of a batch are private, so search engines don't need to read them. That is the main thing Next.js would add. A phone browser can take the photo and show notifications, so version 1 needs no app store. The screens are sign-in, the medicine list with alerts on top, add a medicine, one medicine with its dates and official record, finished medicines, and settings.
 
 The four states of the medicine list:
 
@@ -28,7 +28,7 @@ The four states of the medicine list:
 |---|---|
 | Empty | "No medicines yet. Add your first one." |
 | Loading | "Looking up your medicines…" |
-| Success | The medicines with their expiry dates, and "List checked up to November 2026" |
+| Success | The medicines with their expiry dates and results, and "Checked against the government lists from January 2022 to November 2026." |
 | Failure | "We could not load your medicines. Please try again." |
 
 ## Database
@@ -157,6 +157,20 @@ I did not test Drizzle or Knex. The test scripts are not part of this commit.
 - Before, every check read all 6,510 entries, about 2.5 MB. Neon's free plan [stops at 5 GB a month](https://neon.com/docs/introduction/plans), so after about 2,000 checks. Now the entries stay in memory, and only the first check reads them. Each one after that needs about 8 KB.
 - Waiting time: I opened 24 public Express projects on each host, once each. 22 answered on both. On Render, 9 of the 22 needed 14 to 48 seconds. On Vercel, all 22 answered within 4 seconds.
 - Not tested: the real Vercel and Neon.
+
+### Test 7: passwords and the list of medicines. Done on 30 December 2026
+
+Question 1: which hash for passwords fits a small server? Both are part of Node.js 24.15, and both ran with the settings that OWASP names.
+
+| What was measured | Argon2id | scrypt |
+|---|---|---|
+| One password | 25 ms | 174 ms |
+| 20 passwords at once | 283 ms | 994 ms |
+| Most memory with 20 at once | 85 MB | 559 MB |
+
+Question 2: is the list fast enough when each result is worked out again? 20 people at once with 20 sample medicines each opened their lists ten times, against all 6,510 entries. 95 of 100 lists came within 0.36 seconds, and N03 allows 2 seconds. One home with 200 medicines waited 0.18 seconds.
+
+Both ran on my computer. The scripts are not part of this commit.
 
 ## Government list
 

@@ -1,6 +1,6 @@
 # Architecture and data
 
-Built so far: the list script, the two list tables and the check of a typed batch (step 1 of the [build order](ROADMAP.md#build-order)). Everything else here is still a plan.
+Built so far: steps 1 and 2 of the [build order](ROADMAP.md#build-order). That is the list script, the check of a typed batch, the sign-in, and adding, correcting and removing medicines. The dates of use, alerts, pings and photos are still a plan.
 
 ## User journey
 
@@ -39,17 +39,28 @@ Checking a batch (built):
 3. Rules: the server compares the medicine with every entry on the lists. That takes less than 0.05 seconds.
 4. Response: the result, the exact words, which lists were checked, and the official entry next to what was typed. Nothing is saved.
 
-Saving a medicine:
+Signing in (built):
 
-1. Client: the "Add a medicine" screen has the name, ingredient, strength, maker, batch number, made month and expiry. The keeper picks "kept for later" or "in use". For "in use" it asks for the person, first day, tablets and tablets a day. While it waits, the button shows "Saving…" and the draft stays. Errors show next to the field.
-2. API: `POST /api/medicines` gets the fields and a request ID made by the browser. The server takes the home from the sign-in, never from the form. Then it checks every field again.
-3. Storage: one transaction saves the medicine, its period of use and its matches with the list. All are saved, or none.
-4. Response: `201` with the medicine, its expiry date and its list result. Only then does the screen say "Saved".
+1. Client: a new account goes to `POST /api/home`, with an email, a password and the yes to "What we keep, and why". A known one goes to `POST /api/home/sign-in`.
+2. API: the server compares the password with its hash. After 10 wrong ones in 15 minutes the answer is `429`, also for the right one.
+3. Storage: the server makes a random key and saves only a hash of it in `sessions`.
+4. Response: the browser gets the key as a cookie. Scripts can't read it, and other websites can't use it. Signing out deletes the row, so an old copy of the cookie is worth nothing.
+
+Each request for a medicine first looks up the home from this cookie, and every query has that home in it. A medicine of another home gives `404`, as if it did not exist.
+
+Saving a medicine (built):
+
+1. Client: "Add a medicine" has the same five boxes as the check. After a check, one button takes them over, so nobody types twice. If a box is empty, the app says where to look and offers "Save without it". While it waits, the button shows "Saving…" and the draft stays, also when the sign-in ends in the middle.
+2. API: `POST /api/medicines` gets the fields and a request ID made by the browser. An empty box is `null` when the keeper can't read it. The server takes the home from the sign-in, never from the form. Then it checks every field again.
+3. Storage: one row, so it is saved completely or not at all.
+4. Response: `201` with the ID. The page then loads the list with `GET /api/medicines`. The server works out each result from the lists (D16), and only then the screen says "Demo Tablet 40 is saved."
+
+The first plan also asked for the strength and the made month. I left them out, because no rule uses them and typing takes long. In step 4 the keeper also picks "kept for later" or "in use". For "in use" the screen asks for the person, first day, tablets and tablets a day.
 
 | What goes wrong | Answer | What is stored |
 |---|---|---|
 | Not signed in | `401`, sign in first | Nothing |
-| A field is missing or impossible | `400` with the field name | Nothing |
+| A field is empty or impossible | `400` with the field name | Nothing |
 | The database fails | `500`, try again | Nothing. Everything is undone |
 | The reply gets lost after the save | The next try with the same request ID gets `200` and the first medicine | One medicine |
 
@@ -59,7 +70,7 @@ Loading the government lists:
 
 1. Client: the first time, the list script downloads the last 60 monthly lists (D12 in the [decision log](DECISIONS.md)). After that it runs once a day at most. It takes the newest 13 again, because old lists can change later ([evidence](TECH_STACK.md#government-list)), and any month the app doesn't have. The newest month can still be empty, so the script skips it.
 2. API: `POST /api/lists` gets one month and a secret key. The server checks the key, the field names and the number of entries.
-3. Storage: one transaction for each month saves new entries and marks missing ones as removed. If more than half of a list is suddenly gone, everything is undone. From step 5 on, the same transaction also checks every saved medicine, and saves the matches and alerts.
+3. Storage: one transaction for each month saves new entries and marks missing ones as removed. If more than half of a list is suddenly gone, everything is undone. From step 5 on, the same transaction also checks every saved medicine, and saves the alerts.
 4. Response: the number of new and removed entries. A wrong key gets `401` and a wrong format gets `400`. In both cases the last good list stays.
 
 Pings go out only after the save. If one can't be sent, the alert stays in the app and the next daily run tries again.
@@ -75,17 +86,18 @@ The server says "failed" only when the batch number, maker and medicine all matc
 
 | Entity | Primary key | Foreign keys | Constraints |
 |---|---|---|---|
-| homes | id | none | Email is required and unique. Only a hash of the password is stored. The date of consent is required |
+| homes | id | none | Email is required and unique. Only a hash of the password is stored. The date of consent is required. The wrong passwords of the last 15 minutes are counted |
+| sessions | hash of the key | home | One row for each phone or computer that is signed in. The end date is required, 90 days after the last visit |
 | people | id | home | A nickname such as "Papa" is required and unique inside a home. No real names |
-| medicines | id | home | Name and request ID are required. Home + request ID is unique. Optional: ingredient, strength, maker, batch number, made month and expiry month. Status is "kept", "in use" or "finished". A version number goes up with each change |
+| medicines | id | home | Name and request ID are required. Home + request ID is unique. Optional: ingredient, maker, batch number and expiry month. A version number goes up with each change. From step 4 on, the status is "kept", "in use" or "finished" |
 | use_periods | id | medicine, person | First day is required. Tablets and tablets a day are optional. The last day is "about" or "confirmed" |
 | list_months | id | none | The month is required. Month + sample is unique, so the sample list for the demo never mixes with a government list |
 | list_entries | id | list month | Every official field as printed. A key made from all fields is unique in its month, so loading a list twice adds nothing. The removed date is optional. The cleaned batch number is not stored, so a better rule also works for old entries |
-| matches | id | medicine, list entry | Medicine + entry is unique. The result is "failed", "detail missing" or "not sure" |
+| matches | id | medicine, list entry | Not built. Step 2 works without it (D16), and step 5 shows if it is needed. Medicine + entry is unique. The result is "failed", "detail missing" or "not sure" |
 | alerts | id | home, medicine | Medicine + kind + month is unique. The sent date and seen date are optional |
 | devices | id | home | The push address is required and unique. It is deleted when the phone signs out |
 
-One home has many people, medicines, alerts and devices. One medicine can have many periods of use. One list month has many entries. One medicine can match several entries, and one entry can match medicines in many homes, so `matches` links the two.
+One home has many people, medicines, alerts and devices. One medicine can have many periods of use. One list month has many entries. One medicine can match several entries, and one entry can match medicines in many homes. If this has to be saved, `matches` links the two.
 
 Changes at the same time:
 
@@ -93,7 +105,7 @@ Changes at the same time:
 - Two phones correct the same medicine: each change carries the version it started from. The second one gets `409`, and the page shows the newest details.
 - A list loads while a medicine is being saved: the daily job checks every medicine again, so none is missed.
 
-Must be saved as one unit: a medicine with its period of use and its matches.
+Must be saved as one unit, from step 4 on: a medicine with its period of use. Until then a medicine is one row.
 
 Deletion rule: "Delete my data" removes the home and everything that belongs to it in one transaction. Government entries stay, because they hold nothing about a home.
 

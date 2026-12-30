@@ -144,5 +144,26 @@ Earlier entries stay here when a decision changes. The new entry links to the ol
 - Why not AWS Amplify: The new version puts the app and PostgreSQL in one place. But its [guide](https://docs.aws.amazon.com/amplify/latest/userguide/frameworks.html) does not name Express, so I would have to write my server again. Its free database also [stops after 7 days without use](https://docs.aws.amazon.com/amplify/latest/userguide/backend-capacity.html), until I start it with a command.
 - Why not Render or Netlify: A free app on Render [sleeps after 15 minutes](https://render.com/docs/free) and needs about a minute to wake up. On Netlify all my sites share [one monthly limit](https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/how-credits-work/), so this app could take the others offline.
 - Consequences: It is free only for [personal or non-commercial use](https://vercel.com/legal/terms). Every push to `main` goes live. New lists still come from my computer (D02).
-- Still open: CDSCO [asks for permission](https://cdsco.gov.in/opencms/opencms/en/Copyright-Policy/) before its content is copied. This rule is on its main site, and the page with the lists has no rule of its own. About links, [one page](https://cdsco.gov.in/opencms/opencms/en/terms_conditions/) allows them and [another](https://cdsco.gov.in/opencms/opencms/en/Hyperlink/) wants permission. So I have to ask about both. Until then the demo stays on my computer. The repository has no lists in it, only pictures with a made-up medicine.
-- Revisit when: The app earns money, or step 2 is ready, because then health details go online.
+- Still open: CDSCO [asks for permission](https://cdsco.gov.in/opencms/opencms/en/Copyright-Policy/) before its content is copied. This rule is on its main site, and the page with the lists has no rule of its own. About links, [one page](https://cdsco.gov.in/opencms/opencms/en/terms_conditions/) allows them and [another](https://cdsco.gov.in/opencms/opencms/en/Hyperlink/) wants permission. So I have to ask about both. Until then the demo stays on my computer. The repository has no lists in it, only pictures with made-up medicines.
+- Also open since 30 December 2026: Step 2 is ready, so the app saves health details now. The [roadmap](ROADMAP.md#before-it-goes-online) lists what it needs before it goes online.
+- Revisit when: The app earns money, or CDSCO answers.
+
+## D15 — Our own sign-in, with nothing new to install
+
+- Date and owner: 30 December 2026, project maintainer
+- Status: Proposed. It is built in step 2.
+- Context: Each home has one shared account (D07). The app sends no emails, and I can spend Rs 0.
+- Alternatives: Google sign-in, a sign-in package, or a signed token (JWT) instead of a session in the database.
+- Choice and reason: Email and password, with what Node.js already has. Only an Argon2id hash of the password is saved, with the settings that [OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) names first. It was faster than scrypt and needed much less memory ([test 7](TECH_STACK.md#evidence)). A password needs 15 characters and nothing else, because [NIST](https://pages.nist.gov/800-63-4/sp800-63b/authenticators/) asks for that when the password is the only check. Three words are enough. The sign-in itself is a row in the database, so signing out works at once. A JWT would stay valid until its end date.
+- Consequences: It needs Node.js 24.7 or newer. A sign-in lasts until 90 days after the last visit, because people open this app rarely. After 10 wrong passwords in 15 minutes, the account has to wait. The app can't send a new password yet, so a forgotten one locks the home out. The page for a new account shows if an email already has one.
+- Revisit when: The app goes online. The [roadmap](ROADMAP.md#before-it-goes-online) lists what is missing for that.
+
+## D16 — The list result is worked out at each visit
+
+- Date and owner: 30 December 2026, project maintainer
+- Status: Proposed. It is built in step 2.
+- Context: The plan had a table called `matches`, which keeps the result of each medicine.
+- Alternatives: Save the result, and work it out again when a medicine or a list changes.
+- Choice and reason: Work it out each time the list of medicines is opened. A new list or a better rule then counts at once, and an old result can't stay by mistake. It is fast enough ([test 7](TECH_STACK.md#evidence)).
+- Consequences: One table less. The failed-batch ping in step 5 has to go through all saved medicines when a new list comes.
+- Revisit when: A list takes longer than 2 seconds (N03), or step 5 needs the saved matches.

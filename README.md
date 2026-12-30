@@ -4,9 +4,9 @@ Medicine Ping watches the medicines at home. It pings the family before a medici
 
 This is my Winter Camp project. I work on it alone.
 
-![The app with a sample strip. The boxes hold its name, main ingredient, maker, batch number and expiry date.](docs/pictures/form.png)
+![The page "My medicines" with three strips. One batch is on the failed list, one medicine has expired, and one strip is cut, so its batch number and expiry date are not known.](docs/pictures/medicines.png)
 
-The medicine in the pictures is made up.
+The medicines in the pictures are made up.
 
 ## The problem
 
@@ -30,11 +30,11 @@ Other projects already send both pings, for example [DawaShield](https://github.
 
 ## Project status
 
-The prototype has started. Step 1 of the [build order](docs/ROADMAP.md#build-order) works: the app loads the government's failed lists and checks a batch that you type in. It does not save medicines or send pings yet, and it is not online. The newest notes are in the [progress log](docs/PROGRESS.md).
+The prototype has started. Steps 1 and 2 of the [build order](docs/ROADMAP.md#build-order) work: the app loads the government's failed lists, checks a batch that you type in, and keeps the medicines of a home behind a sign-in. Each one shows its expiry date and its list result. The app does not send pings yet, and it is not online. The newest notes are in the [progress log](docs/PROGRESS.md).
 
 ## Run it
 
-You need a Mac with [Node.js](https://nodejs.org) 24 and PostgreSQL 16 from [Homebrew](https://brew.sh) (`brew install postgresql@16`). In this folder:
+You need a Mac with [Node.js](https://nodejs.org) 24.7 or a newer 24, and PostgreSQL 16 from [Homebrew](https://brew.sh) (`brew install postgresql@16`). In this folder:
 
 ```bash
 npm install
@@ -48,9 +48,15 @@ npm run sample
 npm run lists
 ```
 
-`sample` adds one made-up batch for the demo. `lists` downloads the last 60 government lists, and that page opens from India only. Then press "Fill in the sample" and "Check this batch". The answer looks like this:
+`sample` adds one made-up batch for the demo. `lists` downloads the last 60 government lists, and that page opens from India only. Then press "Fill in the sample":
+
+![The app with a sample strip. The boxes hold its name, main ingredient, maker, batch number and expiry date.](docs/pictures/form.png)
+
+"Check this batch" gives this answer:
 
 ![The answer "On the failed list" for the sample batch, with the strip and the list side by side.](docs/pictures/answer.png)
+
+"Save to my medicines" asks for an account first. The app sends no emails, so a made-up one such as demo@example.com is fine. Everything you save stays in the database on your computer.
 
 `npm test` runs the tests on their own database. `npm run measure` shows how good the matching rules are on all loaded lists.
 
@@ -64,7 +70,7 @@ The failed lists come from CDSCO (Central Drugs Standard Control Organization), 
 
 ## Put it online
 
-This waits for the permission above. The settings for [Vercel](https://vercel.com) are in `vercel.json`. The Vercel project needs a Neon database, which brings its own address, and the `LIST_KEY` from `.env`. The government page opens from India only, so the lists come from my computer. Write the address of the online app into `.env` as `ONLINE_URL`, then run:
+This waits for the permission above, and for what the [roadmap](docs/ROADMAP.md#before-it-goes-online) lists. The settings for [Vercel](https://vercel.com) are in `vercel.json`. The Vercel project needs a Neon database, which brings its own address, and the `LIST_KEY` from `.env`. The government page opens from India only, so the lists come from my computer. Write the address of the online app into `.env` as `ONLINE_URL`, then run:
 
 ```bash
 npm run sample online

@@ -2,6 +2,16 @@
 
 The newest entry comes first. Planned work is kept apart from finished work.
 
+## 30 December 2026 — Step 2: sign in and my medicines
+
+- Completed: Built step 2 of the [build order](ROADMAP.md#build-order). A home makes an account, and then adds, corrects and removes its medicines. Each one is drawn as its own strip, with its expiry date and its list result. What needs a look comes first. After a check, one button saves the same details, so nobody types twice.
+- Changed while building: The strength and the made month are left out, because no rule uses them. For an empty box there is no extra tick. The app asks once and offers "Save without it". The list result is worked out at each visit and not saved (D16).
+- Evidence: All 66 tests pass, 23 of them are new. Scripts also went through the app in a real browser: every page at five sizes from 320 to 1440 px, the whole way with only the keyboard, two phones that correct the same medicine, no connection, and a lost reply. A page from another website tried to read, add and delete medicines, and got nothing. A fresh copy of the folder installs and starts. One mistake came up this way: the page went blank when the sign-in ended during a correction. That is fixed. The numbers for speed are in [test 7](TECH_STACK.md#evidence).
+- Still untested: A real phone, and other people using it.
+- Blocker: My teacher still has to approve the idea and tell me the last date.
+- Next action: I add the medicines at home, and explain the new code in my own words. After that comes step 3, the expiry ping.
+- Related decisions: D15 and D16 in the [decision log](DECISIONS.md).
+
 ## 30 December 2026 — First real strip
 
 - Completed: Checked the first real strip from home in the app. The details were read from two photos, one of each side, and typed in.
