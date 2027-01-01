@@ -1,6 +1,6 @@
 // Every sentence about a medicine is written here, word for word as in docs/REQUIREMENTS.md.
 // Never "safe", "fake", "genuine" or "100%", and never tell anyone to stop a medicine.
-import { inWords, isOver, lastDay } from './dates.js';
+import { inWords, isOver, lastDay, stage, today } from './dates.js';
 
 const listName = ({ month, sample }) =>
   sample ? 'the sample list for the demo' : `the government's failed list (${inWords(month)})`;
@@ -41,6 +41,12 @@ export const expired = (name, month) => `${name} expired on ${inWords(lastDay(mo
 // The same for the list of medicines: a short line, and what to do now.
 export function expiryLines(month) {
   if (!month) return ['Expiry date not known', 'Please look on the box or the bill, or ask your chemist.'];
-  const day = inWords(lastDay(month));
-  return isOver(month) ? [`Expired on ${day}`, NEW_ONE] : [`Expires on ${day}`, null];
+  return [`${isOver(month) ? 'Expired' : 'Expires'} on ${inWords(lastDay(month))}`, stage(month) ? NEW_ONE : null];
 }
+
+// What a ping says. Its title is the name of the medicine.
+export const pingText = month => `${expiryLines(month)[0]}. ${NEW_ONE}`;
+export const TEST_PING = { title: 'Test ping', body: 'This is a test. Your pings will look like this.', tag: 'test', page: '/#medicines' };
+
+// The next ping of a medicine, and its day. What is due already comes today.
+export const nextPing = month => month && { day: inWords(stage(month) ? today() : `${month}-01`), text: pingText(month) };

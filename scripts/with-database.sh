@@ -3,7 +3,12 @@
 # The database lives in .postgres and only this computer can reach it.
 cd "$(dirname "$0")/.." || exit 1
 
-[ -f .env ] || sed "s/^LIST_KEY=.*/LIST_KEY=\"$(openssl rand -hex 24)\"/" .env.example > .env
+if [ ! -f .env ]; then
+  sed -e "s/^LIST_KEY=.*/LIST_KEY=\"$(openssl rand -hex 24)\"/" \
+    -e "s/^PUSH_KEY=.*/PUSH_KEY=\"$(openssl rand -hex 32)\"/" .env.example > .env
+fi
+# An .env from before the pings has no push key yet.
+grep -q '^PUSH_KEY=' .env || printf '\nPUSH_KEY="%s"\n' "$(openssl rand -hex 32)" >> .env
 set -a; . ./.env; set +a
 [ -n "$TEST" ] && DATABASE_URL="${DATABASE_URL%/*}/medicine_ping_test"   # tests get their own tables
 
@@ -32,6 +37,9 @@ fi
 
 # Adds tables that are new since the last start. Only an error is shown.
 output=$(npx prisma migrate deploy 2>&1) || { echo "$output"; exit 1; }
+# Prisma has its own copy of the table description. After an update of this folder it is too old.
+[ node_modules/.prisma/client/schema.prisma -nt prisma/schema.prisma ] ||
+  output=$(npx prisma generate 2>&1) || { echo "$output"; exit 1; }
 
 "$@" &
 APP=$!

@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { LOOKS, Record } from './Answer.jsx';
 import { ask } from './api.js';
+import { lookUp } from './browser.js';
 import { EMPTY, inWords } from './Form.jsx';
 import Intro from './Intro.jsx';
+import Pings from './Pings.jsx';
 import Strip from './Strip.jsx';
 
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
@@ -19,18 +21,18 @@ function summary(medicines) {
 }
 
 // The expiry month as a leaf of a wall calendar.
-function Leaf({ expiry, over }) {
+function Leaf({ expiry, look }) {
   const [month, year] = expiry?.split('/') || [];
   return (
-    <span className={`leaf ${over ? 'over' : ''}`} aria-hidden="true">
+    <span className={`leaf ${look ? 'look' : ''}`} aria-hidden="true">
       <b>{month ? MONTHS[month - 1] : '?'}</b>
       {year || '––––'}
     </span>
   );
 }
 
-function Medicine({ medicine, isNew, onRemove }) {
-  const { id, batch, expiry, expires, advice, answer } = medicine;
+function Medicine({ medicine, isNew, pingsOn, onRemove }) {
+  const { id, batch, expiry, expires, advice, ping, answer } = medicine;
   const { title, sign } = LOOKS[answer.result];
   const missing = answer.result === 'detail missing' ? answer.records[0].missing : [];
   const add = [...(batch ? missing : ['batch']), ...(expiry ? [] : ['expiry'])];
@@ -40,10 +42,11 @@ function Medicine({ medicine, isNew, onRemove }) {
       <Strip form={medicine} saved />
       <div className="facts">
         <div className="fact">
-          <Leaf expiry={expiry} over={answer.expired} />
+          <Leaf expiry={expiry} look={expiry && advice} />
           <div>
             <p><b>{expires}</b></p>
             {advice && <p>{advice}</p>}
+            {pingsOn && ping && !advice && <p>You get a ping on {ping.day}.</p>}
           </div>
         </div>
         <div className="fact">
@@ -69,20 +72,30 @@ function Medicine({ medicine, isNew, onRemove }) {
   );
 }
 
-export default function Medicines({ medicines, failed, saved, email, onReload, onSignedOut, signOut }) {
+// "saved" was saved just now, and "opened" was opened from a ping. The page starts at that medicine.
+export default function Medicines({ medicines, failed, saved, opened, email, onReload, onSignedOut, signOut }) {
   const [notice, setNotice] = useState('');
+  const [pings, setPings] = useState(); // on, off, blocked or impossible. Undefined while we don't know
+  const [early, setEarly] = useState(false);
   const [removing, setRemoving] = useState(null);
   const dialogRef = useRef(null);
-  const newest = medicines?.find(medicine => medicine.id === saved);
+  const wanted = medicines?.find(medicine => medicine.id === (saved ?? opened));
 
-  // Start at the medicine that was just saved.
+  // People who have no pings yet see that box right after the first medicine, the others at the end.
   useEffect(() => {
-    if (!newest) return;
-    setNotice(`${newest.name} is saved.`);
-    const card = document.getElementById(`medicine-${saved}`);
+    lookUp().then(state => {
+      setPings(state);
+      setEarly(state === 'off');
+    }, () => {});
+  }, []);
+
+  useEffect(() => {
+    if (!wanted) return;
+    if (saved) setNotice(`${wanted.name} is saved.`);
+    const card = document.getElementById(`medicine-${wanted.id}`);
     card.scrollIntoView({ block: 'center' });
     card.querySelector('h2').focus({ preventScroll: true });
-  }, [newest?.id]);
+  }, [wanted?.id]);
 
   function askFirst(medicine) {
     setRemoving(medicine);
@@ -138,8 +151,13 @@ export default function Medicines({ medicines, failed, saved, email, onReload, o
         )}
         {medicines?.length > 0 && (
           <ul className="medicines">
-            {medicines.map(medicine => (
-              <Medicine key={medicine.id} medicine={medicine} isNew={medicine.id === saved} onRemove={askFirst} />
+            {medicines.map((medicine, i) => (
+              <Fragment key={medicine.id}>
+                <Medicine medicine={medicine} isNew={medicine === wanted} pingsOn={pings === 'on'} onRemove={askFirst} />
+                {pings && i === (early ? 0 : medicines.length - 1) && (
+                  <Pings state={pings} setState={setPings} medicines={medicines} onSignedOut={onSignedOut} />
+                )}
+              </Fragment>
             ))}
           </ul>
         )}

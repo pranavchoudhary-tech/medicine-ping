@@ -4,9 +4,9 @@ import { addMedicine, changeMedicine, medicinesOf, removeMedicine } from '../db/
 import { refuse } from '../errors.js';
 import { answerFor } from '../rules/answer.js';
 import { readBoxes } from '../rules/boxes.js';
-import { asPrinted, readMonth } from '../rules/dates.js';
+import { asPrinted, readMonth, stage } from '../rules/dates.js';
 import { isMissing } from '../rules/match.js';
-import { expiryLines } from '../rules/words.js';
+import { expiryLines, nextPing } from '../rules/words.js';
 import { needsHome } from './home.js';
 
 const router = express.Router();
@@ -29,13 +29,14 @@ function readMedicine(body) {
 
 function forScreen({ id, version, name, ingredient, maker, batch, expiry, answer }) {
   const [expires, advice] = expiryLines(expiry);
-  return { id, version, name, ingredient, maker, batch, expiry: expiry && asPrinted(expiry), expires, advice, answer };
+  const printed = expiry && asPrinted(expiry);
+  return { id, version, name, ingredient, maker, batch, expiry: printed, expires, advice, ping: nextPing(expiry), answer };
 }
 
 // What needs a look comes first, then what expires soonest.
 function urgency({ expiry, answer }) {
   if (answer.result === 'failed') return 0;
-  if (answer.expired) return 1;
+  if (stage(expiry)) return 1; // expired, or this is its last month
   return expiry && answer.result === 'not on the list' ? 3 : 2;
 }
 const bySoonest = (a, b) =>

@@ -1,6 +1,7 @@
 import http from 'node:http';
 import { createServer as createVite } from 'vite';
 import app from './app.js';
+import { startPings } from './pings.js';
 
 let vite;
 app.use(async (req, res, next) => (await vite).middlewares(req, res, next));
@@ -18,4 +19,5 @@ server.listen(4000, '127.0.0.1', async () => {
   vite = createVite({ server: { middlewareMode: true, ws: { server } }, appType: 'spa' });
   await vite;
   console.log('Medicine Ping: http://localhost:4000');
+  startPings();
 });

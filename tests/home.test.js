@@ -2,26 +2,14 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { beforeEach, test } from 'node:test';
-import { startSession } from '../db/homes.js';
 import { today } from '../rules/dates.js';
-import { device, five, load, prisma, row, strip } from './start.js';
+import { device, five, home, load, prisma, row, strip } from './start.js';
 
 beforeEach(() => Promise.all([prisma.home.deleteMany(), prisma.listMonth.deleteMany()]));
 
 const account = { email: 'demo@example.com', password: 'three easy words', agree: true };
 const signUp = (more, phone = device()) => phone('POST', '/home', { ...account, ...more });
 
-// A home that is signed in already, without the slow password check.
-async function home(email = 'demo@example.com') {
-  const { id } = await prisma.home.create({ data: { email, passwordHash: 'none', agreedOn: new Date() } });
-  const phone = device(`medicine_ping=${await startSession(id)}`);
-  return {
-    id,
-    phone,
-    save: (more, requestId = randomUUID()) => phone('POST', '/medicines', { ...strip, requestId, ...more }),
-    list: async () => (await phone('GET', '/medicines')).medicines,
-  };
-}
 const inMinutes = minutes => new Date(Date.now() + minutes * 60_000);
 
 test('nobody sees or changes a medicine without signing in', async () => {

@@ -4,6 +4,7 @@ import check from './routes/check.js';
 import home from './routes/home.js';
 import lists from './routes/lists.js';
 import medicines from './routes/medicines.js';
+import pings from './routes/pings.js';
 
 const app = express();
 app.disable('x-powered-by');
@@ -21,6 +22,7 @@ app.use('/api/lists', lists);
 app.use('/api/check', check);
 app.use('/api/home', home);
 app.use('/api/medicines', medicines);
+app.use('/api/pings', pings);
 app.use('/api', (req, res) => res.status(404).json({ message: 'Not found.' }));
 
 app.use('/api', (error, req, res, next) => {

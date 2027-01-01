@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ask } from './api.js';
+import { sendDue, turnOff } from './browser.js';
 import Check from './Check.jsx';
 import { EMPTY, goTo } from './Form.jsx';
 import Intro from './Intro.jsx';
@@ -7,7 +8,7 @@ import Medicines from './Medicines.jsx';
 import Save from './Save.jsx';
 import SignIn from './SignIn.jsx';
 
-// The page is the part after # in the address, like #change/12, so the back button works.
+// The page is the part after # in the address, like #change/12, so the back button works. A ping opens #medicines/12.
 function useAddress() {
   const [hash, setHash] = useState(location.hash);
   useEffect(() => {
@@ -53,14 +54,14 @@ export default function App() {
     load();
     if (address !== 'add') setSaveNow(false);
     if (address !== 'medicines') setSaved(null);
-  }, [address]);
+  }, [address, id]);
 
   // A new page starts at its title, also for a screen reader.
   useEffect(() => {
     if (waiting) return;
     const title = document.querySelector('h1');
     document.title = `${title.textContent} | Medicine Ping`;
-    if (opened.current && !goTo(box)) {
+    if (opened.current && !goTo(box) && !(page === 'medicines' && id)) {
       window.scrollTo({ top: 0, behavior: 'instant' });
       title.focus({ preventScroll: true });
     }
@@ -82,6 +83,7 @@ export default function App() {
     if (page === 'add') setDraft(EMPTY);
     setMedicines(undefined); // the old list doesn't have it yet
     setSaved(newId);
+    sendDue();
     location.replace('#medicines');
   }
 
@@ -90,6 +92,7 @@ export default function App() {
   }
 
   async function signOut() {
+    await turnOff(); // the next person at this browser must not get our pings
     await ask('/home/sign-out', 'POST');
     setEmail(null);
     setMedicines(undefined);
@@ -116,6 +119,7 @@ export default function App() {
         medicines={medicines}
         failed={failed}
         saved={saved}
+        opened={Number(id)}
         email={email}
         onReload={load}
         onSignedOut={onSignedOut}

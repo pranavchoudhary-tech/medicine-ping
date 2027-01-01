@@ -49,6 +49,7 @@ model Home {
   triesSince   DateTime   @default(now()) @map("tries_since") @db.Timestamptz
   sessions     Session[]
   medicines    Medicine[]
+  devices      Device[]
 
   @@map("homes")
 }
@@ -77,7 +78,36 @@ model Medicine {
   batch      String?
   expiry     String? // a month like "2027-12"
   addedOn    DateTime @default(now()) @map("added_on") @db.Timestamptz
+  alerts     Alert[]
 
   @@unique([homeId, requestId])
   @@map("medicines")
+}
+
+// One ping about one medicine. It is written down before it goes out, so nobody gets it twice.
+model Alert {
+  id         Int       @id @default(autoincrement())
+  medicineId Int       @map("medicine_id")
+  medicine   Medicine  @relation(fields: [medicineId], references: [id], onDelete: Cascade)
+  kind       String // "expires" or "expired"
+  month      String // the expiry month it is about, so a corrected date gets its own pings
+  madeOn     DateTime  @map("made_on") @db.Timestamptz
+  sentOn     DateTime? @map("sent_on") @db.Timestamptz // empty until a push service has taken it
+
+  @@unique([medicineId, kind, month])
+  @@map("alerts")
+}
+
+// One browser that gets the pings of a home. It stays when the sign-in ends, because a ping can come a year later.
+model Device {
+  id        Int      @id @default(autoincrement())
+  homeId    Int      @map("home_id")
+  home      Home     @relation(fields: [homeId], references: [id], onDelete: Cascade)
+  address   String   @unique // where the browser's maker takes pings for it
+  publicKey String   @map("public_key") // locked with these two, a ping can be read only in this browser
+  secret    String
+  addedOn   DateTime @default(now()) @map("added_on") @db.Timestamptz
+
+  @@index([homeId])
+  @@map("devices")
 }
