@@ -1,6 +1,6 @@
 # Architecture and data
 
-Built so far: steps 1 and 2 of the [build order](ROADMAP.md#build-order). That is the list script, the check of a typed batch, the sign-in, and adding, correcting and removing medicines. The dates of use, alerts, pings and photos are still a plan.
+Built so far: steps 1 to 3 of the [build order](ROADMAP.md#build-order). That is the list script, the check of a typed batch, the sign-in, adding, correcting and removing medicines, and the expiry ping. The dates of use, the failed-batch ping and photos are still a plan.
 
 ## User journey
 
@@ -14,7 +14,7 @@ Browser          <-- saved medicine, list result -----  Express server
 Express server   --- reads and writes with Prisma --->  PostgreSQL
 List script      <-- monthly lists -------------------  government page
 List script      --- lists, secret key -------------->  Express server
-Express server   --- ping text ---------------------->  push service  --->  phone or computer
+Express server   --- locked ping -------------------->  push service  --->  phone or computer
 ```
 
 | Part | Its job |
@@ -23,12 +23,12 @@ Express server   --- ping text ---------------------->  push service  --->  phon
 | Express server | Sends the screens, checks who is signed in, checks every field again and decides the list result. All its data addresses start with `/api` |
 | PostgreSQL | Keeps homes, medicines, dates, lists and alerts |
 | List script | Runs on a computer in India, because the government page does not open everywhere (D02 in the [decision log](DECISIONS.md)) |
-| Daily job | Sends expiry pings, checks every medicine again and retries pings that failed |
-| Push service | Belongs to the browser maker. It carries the ping to the phone or computer |
+| Hourly job | A timer inside the Express server. It sends the pings that are due, and tries again what failed. From step 5 on it also checks every medicine again |
+| Push service | Belongs to the browser maker. It carries the ping to the phone or computer, and can't read it |
 
 The server keeps the list entries in memory and reads them again only after a list was saved.
 
-The app is not online yet (D14). There, Vercel will send the screens and run the Express server as one function, `api/index.js`. PostgreSQL will be at Neon. Both will be in Singapore, so they are close to each other.
+The app is not online yet (D14). There, Vercel will send the screens and run the Express server as one function, `api/index.js`. PostgreSQL will be at Neon. Both will be in Singapore, so they are close to each other. A timer can't run there, so the host has to start the job once a day.
 
 ## Request path
 
@@ -66,6 +66,21 @@ The first plan also asked for the strength and the made month. I left them out, 
 
 A failed save and a lost reply look the same to the keeper. The request ID tells them apart. If the medicine is there, the server returns it. If not, the server saves it now.
 
+Turning on pings (built):
+
+1. Client: "Turn on pings" asks the browser for the permission, and for an address at its push service. Chrome gets one from Google, for example.
+2. API: `POST /api/pings/on` gets this address and two keys of the browser. The server takes only addresses of the known push services, so nobody can use it to reach another computer. The home comes from the sign-in.
+3. Storage: one row in `devices`.
+4. Response: `201`. The page then asks for everything that is due now, so nobody waits for the next hour. It does the same after each save.
+
+Sending a ping (built):
+
+1. The timer in `pings.js` looks once an hour, from 9 in the morning to 9 in the evening in India. It goes through the homes with pings on, and finds the medicines that are in their last month or past it.
+2. Before a ping goes out, the server writes it into `alerts`. The unique rule lets only one run do that, so nobody gets the same ping twice.
+3. `push.js` locks the text for each browser of the home, signs the ping, and hands it to the push service (D17).
+4. If one browser took it, the alert gets its sent date. If none did, the alert goes away again, and the next run tries once more. The address of a browser that is gone for good is deleted.
+5. The browser shows the ping, also when the page is closed. A tap opens that medicine.
+
 Loading the government lists:
 
 1. Client: the first time, the list script downloads the last 60 monthly lists (D12 in the [decision log](DECISIONS.md)). After that it runs once a day at most. It takes the newest 13 again, because old lists can change later ([evidence](TECH_STACK.md#government-list)), and any month the app doesn't have. The newest month can still be empty, so the script skips it.
@@ -73,7 +88,7 @@ Loading the government lists:
 3. Storage: one transaction for each month saves new entries and marks missing ones as removed. If more than half of a list is suddenly gone, everything is undone. From step 5 on, the same transaction also checks every saved medicine, and saves the alerts.
 4. Response: the number of new and removed entries. A wrong key gets `401` and a wrong format gets `400`. In both cases the last good list stays.
 
-Pings go out only after the save. If one can't be sent, the alert stays in the app and the next daily run tries again.
+Failed-batch pings (step 5) go out only after this save. If one can't be sent, the alert stays in the app and the next run tries again.
 
 ## One server rule and how I would debug it
 
@@ -94,22 +109,23 @@ The server says "failed" only when the batch number, maker and medicine all matc
 | list_months | id | none | The month is required. Month + sample is unique, so the sample list for the demo never mixes with a government list |
 | list_entries | id | list month | Every official field as printed. A key made from all fields is unique in its month, so loading a list twice adds nothing. The removed date is optional. The cleaned batch number is not stored, so a better rule also works for old entries |
 | matches | id | medicine, list entry | Not built. Step 2 works without it (D16), and step 5 shows if it is needed. Medicine + entry is unique. The result is "failed", "detail missing" or "not sure" |
-| alerts | id | home, medicine | Medicine + kind + month is unique. The sent date and seen date are optional |
-| devices | id | home | The push address is required and unique. It is deleted when the phone signs out |
+| alerts | id | medicine | Medicine + kind + month is unique. The kind is "expires" or "expired", and from step 5 on also "failed". The sent date is optional |
+| devices | id | home | The push address is required and unique. The two keys that lock a ping are required. The row is deleted when pings are turned off, when the browser signs out, or when the push service says that it is gone |
 
-One home has many people, medicines, alerts and devices. One medicine can have many periods of use. One list month has many entries. One medicine can match several entries, and one entry can match medicines in many homes. If this has to be saved, `matches` links the two.
+One home has many people, medicines and devices. One medicine can have many alerts and periods of use. One list month has many entries. One medicine can match several entries, and one entry can match medicines in many homes. If this has to be saved, `matches` links the two.
 
 Changes at the same time:
 
 - Two saves with the same request ID: the unique rule keeps one medicine, and both get it back.
 - Two phones correct the same medicine: each change carries the version it started from. The second one gets `409`, and the page shows the newest details.
-- A list loads while a medicine is being saved: the daily job checks every medicine again, so none is missed.
+- Two runs find the same ping: only one of them can write the alert, and only that one sends it.
+- A list loads while a medicine is being saved: the hourly job checks every medicine again, so none is missed.
 
 Must be saved as one unit, from step 4 on: a medicine with its period of use. Until then a medicine is one row.
 
 Deletion rule: "Delete my data" removes the home and everything that belongs to it in one transaction. Government entries stay, because they hold nothing about a home.
 
-Privacy rule: a home can read only its own rows, and the home always comes from the sign-in. The photo is deleted after the keeper confirms the details. If an outside service ever reads the photo, the app says so before the first one is sent.
+Privacy rule: a home can read only its own rows, and the home always comes from the sign-in. A ping names the medicine. Only the browser can read it, but it can show on a locked screen, and the app says so before pings are turned on. The photo is deleted after the keeper confirms the details. If an outside service ever reads the photo, the app says so before the first one is sent.
 
 ## One example record
 
@@ -121,6 +137,6 @@ Privacy rule: a home can read only its own rows, and the home always comes from 
 | use_periods | 20, medicine 12, person 3, 3 October to 1 November 2026, confirmed |
 | list_entries | 501, sample list, DEMO123, Sample Pharma |
 | matches | 7, medicine 12, entry 501, failed |
-| alerts | 9, home 1, medicine 12, failed batch, sent |
+| alerts | 9, medicine 12, failed batch, sent |
 
 From these rows I can say who took the failed batch, on which days, and which official record named it.

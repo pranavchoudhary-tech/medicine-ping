@@ -167,3 +167,14 @@ Earlier entries stay here when a decision changes. The new entry links to the ol
 - Choice and reason: Work it out each time the list of medicines is opened. A new list or a better rule then counts at once, and an old result can't stay by mistake. It is fast enough ([test 7](TECH_STACK.md#evidence)).
 - Consequences: One table less. The failed-batch ping in step 5 has to go through all saved medicines when a new list comes.
 - Revisit when: A list takes longer than 2 seconds (N03), or step 5 needs the saved matches.
+
+## D17 — The app sends the pings itself
+
+- Date and owner: 1 January 2027, project maintainer
+- Status: Proposed. It is built in step 3.
+- Context: D06 chose browser notifications. The push services of Google, Apple, Mozilla and Microsoft bring a ping to a closed page. Its text must be locked for that one browser ([RFC 8291](https://www.rfc-editor.org/rfc/rfc8291)), and a signature shows who sent it ([RFC 8292](https://www.rfc-editor.org/rfc/rfc8292)).
+- Alternatives: The package [`web-push`](https://github.com/web-push-libs/web-push), which needs four more packages. Or a ping without text. To find the right day, the computer's own scheduler.
+- Choice and reason: About 90 lines of my own in `push.js`, with the crypto that Node.js already has, so there is nothing new to install. They give the same bytes as the example in the standard, and the pings arrive in real Chrome ([test 5](TECH_STACK.md#evidence)). A ping without text could not say which medicine expires. A timer inside the app finds the right day. It needs no setup, and the database runs only together with the app anyway.
+- Time of day: Once an hour, from 9 in the morning to 9 in the evening in India. Nobody wants a ping at midnight, when the new month starts.
+- Consequences: I have to understand this code and keep it right myself. Each phone or computer has to turn pings on once. If the app is off on the day of a ping, the ping comes when the app runs again.
+- Revisit when: A push service refuses my pings, or the app goes online. There it needs a daily job at the host instead of the timer.

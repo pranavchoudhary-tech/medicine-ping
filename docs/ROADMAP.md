@@ -46,7 +46,7 @@ Sample data only:
 
 1. Load the lists and check a batch (F05, F06). Done on 29 December 2026 for a batch that is typed in. Saved medicines are checked from step 2 on.
 2. Sign in, and add a medicine by typing (F09, F01, F11). Done on 30 December 2026.
-3. Expiry ping (F03).
+3. Expiry ping (F03). Done on 1 January 2027.
 4. Dates of use and "Finished" (F04, F08).
 5. Failed-batch ping (F07).
 6. Photo reading (F02).
@@ -80,5 +80,9 @@ After step 5 the whole idea already works with typing.
 - Check India's data protection rules. Since step 2 the app saves health details.
 - Build "Delete my data" (F10), and a way to set a new password (D15).
 - Limit how many new accounts one visitor can make, and refuse common passwords (D15).
+- Start the pings with a daily job at the host. Vercel's free plan [allows one run a day](https://vercel.com/docs/cron-jobs/usage-and-pricing).
+- Put a real contact address into `push.js`, and limit how many test pings a home can send (D17).
+- Explain on an iPhone how to add the app to the Home Screen, because pings work only from there.
+- Give a home a way to stop the pings on a phone that is lost or sold.
 
 India's guidance on medical software from July 2026 is for software with a medical purpose. Software that only stores or shows data is outside it, by [this summary](https://natlawreview.com/article/code-compliance-decoding-indias-medical-device-software-guidance). I still have to read the guidance itself.

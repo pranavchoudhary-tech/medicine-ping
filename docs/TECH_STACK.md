@@ -1,6 +1,6 @@
 # Technology choices
 
-Choices with a number are accepted in the [decision log](DECISIONS.md). The others are proposals until I build that part. Installed so far: Express 5.3.0, Prisma 7.10.1, React 19.3.1 and Vite 8.4.6, with Node.js 24 and PostgreSQL 16. The exact versions are in `package.json`.
+Choices with a number are in the [decision log](DECISIONS.md), with their status. The others are proposals until I build that part. Installed so far: Express 5.3.0, Prisma 7.10.1, React 19.3.1 and Vite 8.4.6, with Node.js 24 and PostgreSQL 16. The exact versions are in `package.json`.
 
 | Layer | Requirement | Options | Choice | Trade-off |
 |---|---|---|---|---|
@@ -11,9 +11,9 @@ Choices with a number are accepted in the [decision log](DECISIONS.md). The othe
 | Sign-in | A home sees only its own medicines | Email and password, or Google sign-in | Email and password, stored only as a hash (D15) | I must look after passwords |
 | Photo reading | Read the maker, batch number and dates from a strip or a box | Tesseract.js, which is free, or an AI vision model, which can cost money and sends the photo out | Test Tesseract.js first (D05) | It may read shiny strips badly |
 | File storage | A photo is read only once | Keep the photo, or delete it | Delete it after the keeper confirms | I can't look at it again later |
-| Pings | Reach the family with no cost for each message | Browser notifications, or email | Browser notifications (D06) | On an iPhone they work only after the app is added to the Home Screen |
+| Pings | Reach the family with no cost for each message | Browser notifications, or email | Browser notifications (D06), sent with my own code (D17) | On an iPhone they work only after the app is added to the Home Screen |
 | Government list | The page does not open from other countries | A script on my computer, or a paid server in India | A script on my computer (D02) | No new list while it is off |
-| Daily job | Pings on the right day in India time | The computer's own scheduler, or a timer inside the server | The computer's own scheduler | A missed day is caught up on the next run |
+| Hourly job | Pings on the right day in India time | The computer's own scheduler, or a timer inside the server | A timer inside the server (D17) | It runs only while the app runs. A missed day is caught up at the next start |
 | Hosting | Others can open the app for Rs 0 | Vercel, AWS Amplify, Render or Netlify | My computer for now (D09). Vercel, with the database at Neon, when CDSCO agrees (D14) | Nobody else can use it yet |
 | Testing | Wrong matches and mixed-up homes would hurt people | Node's built-in [test runner](https://nodejs.org/api/test.html), or Jest | Built-in test runner | Fewer extras |
 | Error notes | See when a list or a ping fails | A log file, or a monitoring service | A log file without names, emails or medicines | I must look at it myself |
@@ -141,13 +141,16 @@ I did not test Drizzle or Knex. The test scripts are not part of this commit.
 - Check: the batch number is exactly right on at least 40 of 50 strips.
 - Below 40, I would look at D05 again. If boxes or bills work much better, the app should ask for those first.
 
-### Test 5: pings on my computer. Not done
+### Test 5: pings on my computer. Done on 1 January 2027
 
 - Question: does a ping arrive when the app's tab is closed?
-- Setup: the app on `http://localhost`, which browsers [treat as secure](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API), so nothing has to be hosted.
-- Trial: send 10 pings with the tab closed.
-- Check: all 10 arrive within a minute.
-- On an iPhone, the app must be on the [Home Screen](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/) first.
+- Setup: the app on `http://localhost`, which browsers [treat as secure](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API), so nothing has to be hosted. Scripts used Chrome without a window, with Google's real push service and sample medicines.
+- With the tab closed, I sent 10 pings. All 10 arrived within 3 seconds.
+- With Chrome closed completely, I sent one ping, and did this twice. It waited at Google and arrived 3 seconds after Chrome started again.
+- In one run my Wi-Fi stalled. Pings came late, and two did not get to Google at all. The server notices this and tries again in the next run.
+- A new browser profile needed 5 to 42 seconds for its first address at Google. So the page says that the first time can take a minute.
+- While Do Not Disturb or another Focus mode is on, macOS holds the pings back.
+- Not tested: a phone, Firefox, Safari and Edge. On an iPhone, the app must be on the [Home Screen](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/) first.
 
 ### Test 6: going online. Done on 29 December 2026
 
@@ -200,6 +203,7 @@ The public page is [cdscoonline.gov.in](https://cdscoonline.gov.in/CDSCO/viewPub
 | WebSockets | Load the page again. A ping says when something is new | People need changes within seconds |
 | Kafka and microservices | One app with clear modules | Parts must be released on their own |
 | Elasticsearch and vector databases | Search by name, and fixed matching rules | People can't find a medicine in their own list |
+| The package `web-push` | About 90 lines with the crypto in Node.js | A push service refuses my pings (D17) |
 | Docker | Write down the versions and commands | Setup breaks on another computer |
 | Redux | React's own state | Screens far apart change the same data |
 | GraphQL | A few REST addresses | Different apps need very different data |

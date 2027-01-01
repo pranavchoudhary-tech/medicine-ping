@@ -41,7 +41,7 @@ Assumptions:
 | Keeper | Adds, corrects, finishes and deletes medicines | Each medicine shows its expiry date and list result |
 | Family | Open the pings on phones signed in to the same home account | They see the same medicines and alerts |
 | Me, running the app | Load the government lists | The number of new entries, or an error |
-| Daily job | Sends pings and checks every medicine again | A ping arrives, and an alert is saved in the app |
+| Hourly job | Sends the pings that are due, and checks every medicine again | A ping arrives, and an alert is saved in the app |
 | Doctor or chemist | Does not use the app. The family shows them the ping | None in version 1 |
 
 ## Functional requirements
@@ -61,8 +61,9 @@ Assumptions:
 ### F03 Expiry ping
 
 - As the keeper, I want a ping before a medicine expires so that I can plan for a new one.
-- Given a medicine with expiry 03/2027, when 1 March 2027 starts in India, then the home gets one ping. On 1 April 2027 it gets one more, saying that it has expired.
-- Failure case: the expiry date is not known. No ping is sent, and the medicine shows "Expiry date not known".
+- Given a medicine with expiry 03/2027, when it is the morning of 1 March 2027 in India, then the home gets one ping. On 1 April 2027 it gets one more, saying that it has expired.
+- Pings come between 9 in the morning and 9 in the evening. If a medicine is already due when it is saved, or when pings are turned on, its ping comes at once.
+- Failure case: the expiry date is not known. No ping is sent, and the medicine shows "Expiry date not known". If a ping can't be sent, the next run tries again.
 
 ### F04 Dates of use
 
@@ -87,7 +88,7 @@ Assumptions:
 
 - As the keeper, I want a ping when a batch I saved is on a new list so that I can show it to a doctor or chemist.
 - Given a saved medicine, finished or not, when a new list contains its batch number, maker and name, then the home gets one ping. It opens the official record with the maker, batch number, expiry date, and first and last day of use.
-- Failure case: the ping can't be sent. The alert still shows on the first screen, and the next daily run tries again. A "not sure" or "one detail is missing" result never sends a ping. It only shows on the first screen.
+- Failure case: the ping can't be sent. The alert still shows on the first screen, and the next run tries again. A "not sure" or "one detail is missing" result never sends a ping. It only shows on the first screen.
 
 ### F08 Finish a medicine
 
@@ -123,8 +124,10 @@ Assumptions:
 | When | The app says |
 |---|---|
 | Before a strip is cut | "Tip: take the photo before the chemist cuts the strip." |
-| The expiry month starts | "Demo Syrup expires on 31 January 2027." |
-| The expiry month is over | "Demo Syrup expired on 31 January 2027. If you still need it, please ask your chemist for a new one." |
+| Ping when the expiry month starts | Title "Demo Syrup", text "Expires on 31 January 2027. If you still need it, please ask your chemist for a new one." |
+| Ping when the expiry month is over | Title "Demo Syrup", text "Expired on 31 January 2027. If you still need it, please ask your chemist for a new one." |
+| Test ping | Title "Test ping", text "This is a test. Your pings will look like this." |
+| A check finds that it has expired | "Demo Syrup expired on 31 January 2027. If you still need it, please ask your chemist for a new one." |
 | On the failed list | "This batch is on the government's failed list (November 2026). Please show this to your doctor or chemist today. Don't stop a medicine on your own." |
 | Finished, then on the failed list | "A batch you finished is now on the government's failed list (November 2026). It was taken from about 3 October to 1 November 2026. Please show this to your doctor." |
 | One detail is missing | "The batch number, medicine and expiry date are the same as on the government's failed list (November 2026). Please add the maker to be sure, because other medicines can have the same batch number. If you can't read that, look on the box or the bill, or ask your chemist." It names the details that are the same, and the ones that are missing. |
@@ -135,7 +138,8 @@ Assumptions:
 | No list is loaded | "No government list is loaded yet, so nothing can be checked. Please try again later." |
 | No batch number | "We can't check this without a batch number. Please look on the box or the bill, or ask your chemist." |
 | No expiry date | "Expiry date not known. Please look on the box or the bill, or ask your chemist." |
-| In the list of medicines | "Expires on 31 January 2027", or "Expired on 31 January 2027" and "If you still need it, please ask your chemist for a new one." |
+| In the list of medicines | "Expires on 31 January 2027". In that month also "If you still need it, please ask your chemist for a new one." After it, "Expired on 31 January 2027" and the same sentence. |
+| In the list, when pings are on | "You get a ping on 1 January 2027." |
 | Saving with an empty box | "You can't read the batch number? Look at the rest of the strip, the box and its QR code, or the bill from that purchase, or ask your chemist. You can also add it later." |
 | Photo not clear | "We couldn't read this photo. Please try again or type the details." |
 
@@ -220,7 +224,8 @@ What happens when something goes wrong:
 | The database fails while saving | Undoes everything | "Not saved. Please try again." |
 | The government page is down or has changed | Keeps the last good list and tells me | The newest month that was checked |
 | The phone blocks notifications | Keeps the alert in the app | The alert on the first screen, and how to turn notifications on |
-| The daily job misses a day | Sends the missed ping on the next run | The ping, a little late |
+| The app is off on the day of a ping | Sends it as soon as it runs again | The ping, a little late |
+| The phone or computer is off on that day | The push service keeps the ping for up to four weeks, and never longer than its text is true | The ping, when the browser runs again |
 
 ## Scope
 

@@ -4,7 +4,7 @@ Medicine Ping watches the medicines at home. It pings the family before a medici
 
 This is my Winter Camp project. I work on it alone.
 
-![The page "My medicines" with three strips. One batch is on the failed list, one medicine has expired, and one strip is cut, so its batch number and expiry date are not known.](docs/pictures/medicines.png)
+![The page "My medicines" with three strips. One batch is on the failed list, one medicine expires this month, and one strip is cut, so its batch number and expiry date are not known. Pings are on.](docs/pictures/medicines.png)
 
 The medicines in the pictures are made up.
 
@@ -30,7 +30,7 @@ Other projects already send both pings, for example [DawaShield](https://github.
 
 ## Project status
 
-The prototype has started. Steps 1 and 2 of the [build order](docs/ROADMAP.md#build-order) work: the app loads the government's failed lists, checks a batch that you type in, and keeps the medicines of a home behind a sign-in. Each one shows its expiry date and its list result. The app does not send pings yet, and it is not online. The newest notes are in the [progress log](docs/PROGRESS.md).
+This is a prototype. Steps 1 to 3 of the [build order](docs/ROADMAP.md#build-order) work. The app loads the government's failed lists and checks a batch that you type in. It keeps the medicines of a home behind a sign-in, and each one shows its expiry date and its list result. When the last month of a medicine starts, it sends a ping, and one more when the medicine has expired. The ping for a failed batch and the dates of use are not built yet, and the app is not online. The newest notes are in the [progress log](docs/PROGRESS.md).
 
 ## Run it
 
@@ -58,6 +58,12 @@ npm run lists
 
 "Save to my medicines" asks for an account first. The app sends no emails, so a made-up one such as demo@example.com is fine. Everything you save stays in the database on your computer.
 
+After the first medicine, the app offers pings. Press "Turn on pings", and then "Allow" when your browser asks:
+
+![The box "Get a ping before a medicine expires". A drawn phone shows the ping for Demo Syrup: "Expires on 31 January 2027. If you still need it, please ask your chemist for a new one."](docs/pictures/ping.png)
+
+To see a ping at once, press "Send a test ping", or save a medicine that expires this month. The other pings come in the morning of their day, while the app runs. I tested this in Chrome on my Mac. If nothing shows, allow notifications for your browser in the system settings, and turn off Do Not Disturb.
+
 `npm test` runs the tests on their own database. `npm run measure` shows how good the matching rules are on all loaded lists.
 
 ## The government lists
@@ -70,7 +76,7 @@ The failed lists come from CDSCO (Central Drugs Standard Control Organization), 
 
 ## Put it online
 
-This waits for the permission above, and for what the [roadmap](docs/ROADMAP.md#before-it-goes-online) lists. The settings for [Vercel](https://vercel.com) are in `vercel.json`. The Vercel project needs a Neon database, which brings its own address, and the `LIST_KEY` from `.env`. The government page opens from India only, so the lists come from my computer. Write the address of the online app into `.env` as `ONLINE_URL`, then run:
+This waits for the permission above, and for what the [roadmap](docs/ROADMAP.md#before-it-goes-online) lists. The settings for [Vercel](https://vercel.com) are in `vercel.json`. The Vercel project needs a Neon database, which brings its own address, and the `LIST_KEY` and the `PUSH_KEY` from `.env`. The government page opens from India only, so the lists come from my computer. Write the address of the online app into `.env` as `ONLINE_URL`, then run:
 
 ```bash
 npm run sample online

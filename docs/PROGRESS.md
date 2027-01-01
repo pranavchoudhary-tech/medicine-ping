@@ -2,6 +2,16 @@
 
 The newest entry comes first. Planned work is kept apart from finished work.
 
+## 1 January 2027 — Step 3: the expiry ping
+
+- Completed: Built step 3 of the [build order](ROADMAP.md#build-order). A home turns pings on once in each browser. A ping comes in the morning when the last month of a medicine starts, and one more when it has expired, also when the page is closed. A tap opens that medicine. Each medicine shows the day of its ping, and the ones in their last month now stand near the top of the list.
+- Changed while building: The title of a ping is the name of the medicine, and the date is in the text below, because a phone cuts a long title. The first ping now also says what to do. Pings come only from 9 in the morning to 9 in the evening. A timer inside the app sends them, not the computer's own scheduler (D17).
+- Evidence: All 90 tests pass, 24 of them are new. In real Chrome, with Google's push service, 10 of 10 pings came within 3 seconds while the page was closed ([test 5](TECH_STACK.md#evidence)). Scripts also tried the new box in all its states, at 15 widths from 320 to 1920 px, with only the keyboard, with two browsers of one home, and with another home in the same browser. A page from another website tried to turn pings on and off, and got nothing. Five mistakes came up this way, and they are fixed: a broken key was accepted, the keyboard lost its place after a test ping, old pings stayed on the screen after signing out, a long date did not fit on the smallest phone, and `npm start` did not tell Prisma about the new tables after an update.
+- Still untested: A phone, and every browser other than Chrome. No ping has waited for a real first day of a month yet. The tests only set the clock.
+- Blocker: My teacher still has to approve the idea and tell me the last date.
+- Next action: I turn on pings in my own Chrome, and explain the new code in my own words. After that comes step 4, the dates of use.
+- Related decisions: D06 and D17 in the [decision log](DECISIONS.md).
+
 ## 30 December 2026 — Step 2: sign in and my medicines
 
 - Completed: Built step 2 of the [build order](ROADMAP.md#build-order). A home makes an account, and then adds, corrects and removes its medicines. Each one is drawn as its own strip, with its expiry date and its list result. What needs a look comes first. After a check, one button saves the same details, so nobody types twice.
